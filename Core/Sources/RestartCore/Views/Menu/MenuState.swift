@@ -8,10 +8,10 @@ public enum MenuScreen: Equatable, Sendable { case home, category(ServiceCategor
 
 public enum MenuMove: Sendable { case up, down, left, right }
 
-public enum RowState: Equatable, Sendable { case ready, restarting, needsHelper, notRunning, missing, locked }
-
-/// What the menu shows and what is selected. Drawing it is the app's job.
-public struct MenuModel: Sendable {
+/// The menu's own state: which screen it shows and what is selected. It lives here rather than next to the
+/// view so that it can be tested without AppKit. State of the services belongs to `RestartStore`.
+public struct MenuState: Sendable {
+    // MARK: - Properties
     public static let tileColumns = 4
 
     private let catalog: Catalog
@@ -21,17 +21,15 @@ public struct MenuModel: Sendable {
     /// Everything that can be selected, in drawing order.
     public private(set) var choices: [MenuChoice] = []
     public private(set) var selection: Int?
-    /// By service id. A service without an entry is not running.
-    public var availability: [String: Availability] = [:]
-    /// Ids of services with a restart in flight.
-    public var restarting: Set<String> = []
 
+    // MARK: - Initialization
     public init(catalog: Catalog, search: @escaping @Sendable (String) -> [Service]) {
         self.catalog = catalog
         self.search = search
         reset()
     }
 
+    // MARK: - Methods
     public mutating func reset() {
         screen = .home
         choices = Catalog.favorites.compactMap(catalog.service(id:)).map(MenuChoice.service)
@@ -89,31 +87,5 @@ public struct MenuModel: Sendable {
         if screen == .home { return true }
         reset()
         return false
-    }
-
-    public func rowState(of service: Service) -> RowState {
-        if service.risk == .locked { return .locked }
-        let availability = availability[service.id] ?? .notRunning
-        if availability == .missing { return .missing }
-        if restarting.contains(service.id) { return .restarting }
-        return switch availability {
-        case .ready: .ready
-        case .needsHelper: .needsHelper
-        case .notRunning: .notRunning
-        case .missing: .missing
-        }
-    }
-
-    /// A service that needs the helper is enabled, because choosing it asks for the approval.
-    public func isEnabled(_ choice: MenuChoice) -> Bool {
-        switch choice {
-        case .service(let service): [.ready, .needsHelper].contains(rowState(of: service))
-        case .restartAll(let category): !restartAllTargets(in: category).isEmpty
-        case .category, .back: true
-        }
-    }
-
-    public func restartAllTargets(in category: ServiceCategory) -> [Service] {
-        catalog.services(in: category).filter { $0.risk == .safe && rowState(of: $0) == .ready }
     }
 }

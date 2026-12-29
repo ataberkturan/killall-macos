@@ -2,10 +2,12 @@ import AppKit
 
 /// The menu bar icon and the states it goes through during a restart.
 final class StatusIcon {
+    // MARK: - Properties
     private let button: NSStatusBarButton?
     private var animation: Task<Void, Never>?
     private let idleImage: NSImage?
 
+    // MARK: - Initialization
     init(button: NSStatusBarButton?) {
         self.button = button
         idleImage = NSImage(resource: .menuBarIcon)
@@ -14,6 +16,7 @@ final class StatusIcon {
         showIdle()
     }
 
+    // MARK: - Methods
     func showIdle() {
         animation?.cancel()
         button?.alphaValue = 1

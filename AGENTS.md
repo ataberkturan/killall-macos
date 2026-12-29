@@ -5,7 +5,7 @@ Center, Bluetooth, Core Audio and so on) from one place. Product scope lives in
 [docs/PRD.md](docs/PRD.md). Read it before adding or changing features.
 
 Status: the interface is built and runs on sample data. Nothing restarts a real service yet:
-`App/Preview/PreviewServices.swift` invents availability, search and results until the backend
+`App/Services/PreviewRestartService.swift` invents availability, search and results until the backend
 replaces it.
 
 ```bash
@@ -28,6 +28,24 @@ open build/Build/Products/Debug/KillallMac.app
 - **Native.** Standard AppKit controls, SF Symbols, system colors and fonts. Follow
   the Human Interface Guidelines.
 - **Honest results.** Never report a restart as successful without checking it.
+
+## Architecture: MV on AppKit
+
+View, service and store, without view models. The folders follow the `swiftui-mv` skill; its SwiftUI
+parts (`@Environment`, `body`, style protocols) don't apply here.
+
+| Layer | Where | Holds |
+|---|---|---|
+| Models, Enums | `Core/.../Models`, `Enums` | data shapes and shared enums |
+| Services | `Core/.../Services` (protocol), `App/Services` | the work: lookup, search, restarting. No app state |
+| DataStore | `Core/.../DataStore/RestartStore` | app state and the rules that depend on it. `@Observable` |
+| Views | `App/Views/<Surface>` | drawing, input, alerts. `Core/.../Views/Menu/MenuState` is the menu's own state, in Core so it can be tested |
+| DesignSystem | `App/DesignSystem` | reusable views that know no service, store or category |
+| Resources, Utils | `App/Resources`, `App/Utils` | assets; general helpers |
+
+- `AppDelegate` creates the service and the store and passes them to initializers. Views never create a service.
+- Views read the store and call its methods; they don't change its state directly.
+- Show store changes with Observation. Group code with `// MARK: - Properties`, `Initialization`, `Methods`.
 
 ## UI: AppKit only
 

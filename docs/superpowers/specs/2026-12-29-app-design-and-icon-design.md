@@ -20,7 +20,7 @@ decides them so the implementation doesn't have to invent any of it.
 |---|---|
 | Every screen and state, drawn | [docs/design/screens.html](../../design/screens.html) (open in a browser) |
 | The same board, for comments | <https://claude.ai/artifact/WLowsGLgSYXNAW3m5TySJ7> (private to the owner) |
-| App icon, Icon Composer document | [App/AppIcon.icon](../../../App/AppIcon.icon) |
+| App icon, Icon Composer document | [App/Resources/AppIcon.icon](../../../App/Resources/AppIcon.icon) |
 | Menu bar glyph | [docs/design/icon/menu-bar.svg](../../design/icon/menu-bar.svg) |
 | Icon renders in four appearances | [docs/design/icon/app-icon-preview.png](../../design/icon/app-icon-preview.png) |
 | Rejected icon directions | [docs/design/icon-concepts/](../../design/icon-concepts/) |
@@ -230,7 +230,7 @@ Category icon colors are the system colors listed in Task 6 of the first plan
 the outside of the ring; where the seventh and eighth would be, the ring opens and ends in an
 arrowhead. A dot in the center is the hub.
 
-**Document:** `App/AppIcon.icon`, an Icon Composer document.
+**Document:** `App/Resources/AppIcon.icon`, an Icon Composer document.
 
 | Part | Value |
 |---|---|

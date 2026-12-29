@@ -3,6 +3,7 @@ import RestartCore
 
 /// Everything between the search field and the standard items at the bottom of the menu.
 final class MenuContentView: NSView {
+    // MARK: - Properties
     static let width: CGFloat = 400
     private static let inset: CGFloat = 8
 
@@ -11,26 +12,27 @@ final class MenuContentView: NSView {
 
     private var choiceViews: [ChoiceView] = []
     private var nextY: CGFloat = 0
+    override var isFlipped: Bool { true }
 
+    // MARK: - Initialization
     init() { super.init(frame: NSRect(x: 0, y: 0, width: Self.width, height: 10)) }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-    override var isFlipped: Bool { true }
-
+    // MARK: - Methods
     /// Draws the whole screen again. The menu resizes with this view's frame.
-    func show(_ model: MenuModel) {
+    func show(_ state: MenuState, store: RestartStore) {
         subviews.forEach { $0.removeFromSuperview() }
         choiceViews = []
         nextY = 0
 
-        if case .home = model.screen { addHeader(String(localized: "Favorites")) }
-        if model.choices.isEmpty { addNoResults() }
+        if case .home = state.screen { addHeader(String(localized: "Favorites")) }
+        if state.choices.isEmpty { addNoResults() }
 
         var tileIndex = 0
         var isShowingOthers = false
-        for (index, choice) in model.choices.enumerated() {
+        for (index, choice) in state.choices.enumerated() {
             let view: ChoiceView
             switch choice {
             case .service(let service):
@@ -38,7 +40,7 @@ final class MenuContentView: NSView {
                     isShowingOthers = true
                     addHeader(String(localized: "Other Services"))
                 }
-                view = ServiceRow(.init(service, state: model.rowState(of: service)))
+                view = ServiceRow(.init(service, state: store.rowState(of: service)))
                 place(view, height: ServiceRow.height)
             case .category(let category):
                 if tileIndex == 0 { addHeader(String(localized: "Categories")) }
@@ -47,10 +49,10 @@ final class MenuContentView: NSView {
                 tileIndex += 1
             case .restartAll(let category):
                 addSeparator()
-                view = ServiceRow(.init(restartAll: model.restartAllTargets(in: category).count))
+                view = ServiceRow(.init(restartAll: store.restartAllTargets(in: category).count))
                 place(view, height: ServiceRow.height)
             case .back:
-                guard case .category(let category) = model.screen else { continue }
+                guard case .category(let category) = state.screen else { continue }
                 view = BackHeader(title: category.style.fullName)
                 place(view, height: BackHeader.height)
             }
@@ -59,7 +61,7 @@ final class MenuContentView: NSView {
             choiceViews.append(view)
         }
         setFrameSize(NSSize(width: Self.width, height: nextY + 4))
-        select(model.selection)
+        select(state.selection)
     }
 
     func select(_ index: Int?) {
@@ -75,8 +77,7 @@ final class MenuContentView: NSView {
                              userInfo: [.announcement: text, .priority: NSAccessibilityPriorityLevel.high.rawValue])
     }
 
-    // MARK: Layout
-
+    // MARK: - Layout
     private var contentWidth: CGFloat { Self.width - 2 * Self.inset }
 
     private func place(_ view: NSView, height: CGFloat) {
@@ -86,10 +87,10 @@ final class MenuContentView: NSView {
     }
 
     private func placeTile(_ view: NSView, at index: Int) {
-        let gap: CGFloat = 8, columns = CGFloat(MenuModel.tileColumns)
+        let gap: CGFloat = 8, columns = CGFloat(MenuState.tileColumns)
         let side: CGFloat = 4
         let width = (contentWidth - 2 * side - gap * (columns - 1)) / columns
-        let column = CGFloat(index % MenuModel.tileColumns)
+        let column = CGFloat(index % MenuState.tileColumns)
         if index > 0, column == 0 { nextY += CategoryTile.height + gap }
         view.frame = NSRect(x: Self.inset + side + column * (width + gap), y: nextY, width: width, height: CategoryTile.height)
         addSubview(view)

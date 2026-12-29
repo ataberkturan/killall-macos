@@ -3,6 +3,7 @@ import RestartCore
 
 /// The app's four alerts. The system draws them; only the words are ours.
 enum RestartAlerts {
+    // MARK: - Methods
     static func confirm(_ service: Service) -> Bool {
         let text = service.interruption ?? String(localized: "This is a background macOS service. Restarting it may interrupt what depends on it.")
         return run(title: String(localized: "Restart \(service.name)?"), text: text,

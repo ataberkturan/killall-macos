@@ -5,11 +5,18 @@ import AppKit
 /// AppKit has no public way to highlight a menu item with a custom view, so rows and tiles draw
 /// their own selection and report the pointer to their owner.
 class ChoiceView: NSView {
+    // MARK: - Properties
     var isSelected = false { didSet { if isSelected != oldValue { selectionChanged() } } }
     let isChoiceEnabled: Bool
     var onPoint: () -> Void = {}
     var onPress: () -> Void = {}
+    var fillColor: NSColor? { nil }
+    var cornerRadius: CGFloat { 0 }
+    override var isFlipped: Bool { true }
+    // Runs again when the appearance changes, so the system colors resolve again too.
+    override var wantsUpdateLayer: Bool { true }
 
+    // MARK: - Initialization
     init(isEnabled: Bool, label: String, help: String?) {
         isChoiceEnabled = isEnabled
         super.init(frame: .zero)
@@ -25,23 +32,18 @@ class ChoiceView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-    var fillColor: NSColor? { nil }
-    var cornerRadius: CGFloat { 0 }
-
+    // MARK: - Methods
     func selectionChanged() {
         needsDisplay = true
         setAccessibilitySelected(isSelected)
     }
 
-    // Runs again when the appearance changes, so the system colors resolve again too.
-    override var wantsUpdateLayer: Bool { true }
     override func updateLayer() {
         layer?.cornerRadius = cornerRadius
         layer?.cornerCurve = .continuous
         layer?.backgroundColor = fillColor?.cgColor
     }
 
-    override var isFlipped: Bool { true }
     override func hitTest(_ point: NSPoint) -> NSView? { super.hitTest(point) == nil ? nil : self }
 
     override func updateTrackingAreas() {
@@ -61,43 +63,5 @@ class ChoiceView: NSView {
         guard isChoiceEnabled else { return false }
         onPress()
         return true
-    }
-}
-
-/// A white symbol on a rounded, colored square.
-final class IconView: NSView {
-    private let color: NSColor
-
-    init(symbol: String, color: NSColor, size: CGFloat) {
-        self.color = color
-        super.init(frame: NSRect(x: 0, y: 0, width: size, height: size))
-        wantsLayer = true
-        let image = NSImageView(frame: bounds)
-        image.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-        image.symbolConfiguration = .init(pointSize: size * 0.47, weight: .medium)
-        image.contentTintColor = .white
-        image.imageScaling = .scaleNone
-        addSubview(image)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
-
-    override var wantsUpdateLayer: Bool { true }
-    override func updateLayer() {
-        layer?.cornerRadius = bounds.width * 0.28
-        layer?.cornerCurve = .continuous
-        layer?.backgroundColor = color.cgColor
-    }
-}
-
-extension NSTextField {
-    static func menuLabel(_ text: String, size: CGFloat, weight: NSFont.Weight = .regular, color: NSColor = .labelColor) -> NSTextField {
-        let label = NSTextField(labelWithString: text)
-        label.font = .systemFont(ofSize: size, weight: weight)
-        label.textColor = color
-        label.lineBreakMode = .byTruncatingTail
-        label.setAccessibilityElement(false)
-        return label
     }
 }

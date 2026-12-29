@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws the app icon: a gear whose ring is a restart arrow.
 
-Writes the Icon Composer document (App/AppIcon.icon) and the menu bar template glyph.
+Writes the Icon Composer document (App/Resources/AppIcon.icon) and the menu bar template glyph.
 Run from the repository root: python3 Scripts/make-icon.py
 """
 import json, math, pathlib
@@ -66,7 +66,7 @@ def rgb(h):
 COG = cog(512, 524, 214, 92, 8, 283, [30, 75, 120, 165, 210, 255], 58, 11, 7, 1.12, 1.62)
 HUB = dot(512, 524, 60)
 
-icon = ROOT / "App" / "AppIcon.icon"
+icon = ROOT / "App/Resources/AppIcon.icon"
 (icon / "Assets").mkdir(parents=True, exist_ok=True)
 (icon / "Assets" / "cog.svg").write_text(svg(f'<path fill="#FFFFFF" d="{COG}"/>'))
 (icon / "Assets" / "hub.svg").write_text(svg(f'<path fill="#FFFFFF" d="{HUB}"/>'))
@@ -90,6 +90,6 @@ GLYPH = cog(50, 52, 26, 10, 15, 280, [50, 100, 150, 200, 250], 11, 12, 9, 1.35, 
 # The view box is cropped to the drawing and centered on it, so the glyph is about 17 of its 18 points tall,
 # like the icons next to it.
 SIDE, LEFT, UPPER = 86, 2, 9.5
-for path in (design / "menu-bar.svg", ROOT / "App/Assets.xcassets/MenuBarIcon.imageset/menu-bar.svg"):
+for path in (design / "menu-bar.svg", ROOT / "App/Resources/Assets.xcassets/MenuBarIcon.imageset/menu-bar.svg"):
     path.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{SIDE}" height="{SIDE}" '
                     f'viewBox="{LEFT} {UPPER} {SIDE} {SIDE}"><path d="{GLYPH}"/></svg>\n')

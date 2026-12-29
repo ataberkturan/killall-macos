@@ -3,14 +3,10 @@ import RestartCore
 
 /// Stand-in for the restart backend, so that every designed state can be seen.
 ///
-/// NOTHING HERE TOUCHES A REAL SERVICE. Availability, search and results are invented. Replace this
-/// type with the real lookup, search and restarter; no other file knows that the data is made up.
-nonisolated struct PreviewServices: Sendable {
-    enum Outcome: Sendable {
-        case restarted, startsWhenNeeded
-        case failed(RestartFailure)
-    }
-
+/// NOTHING HERE TOUCHES A REAL SERVICE. Availability, search and results are invented. Only `AppDelegate`
+/// names this type, so the real service replaces it in one line.
+nonisolated struct PreviewRestartService: RestartService {
+    // MARK: - Properties
     let catalog: Catalog
 
     private static let others = [
@@ -19,7 +15,8 @@ nonisolated struct PreviewServices: Sendable {
         .other(id: "securityd", risk: .locked),
     ]
 
-    var availability: [String: Availability] {
+    // MARK: - Methods
+    func availability() -> [String: Availability] {
         var result = Dictionary(uniqueKeysWithValues: (catalog.services + Self.others).map { ($0.id, Availability.ready) })
         result["mediaremoteagent"] = .notRunning
         result["Siri"] = .notRunning
@@ -42,7 +39,7 @@ nonisolated struct PreviewServices: Sendable {
         return Array(ranked.prefix(8)) + Self.others.filter { Self.fold($0.id).contains(query) }.prefix(5)
     }
 
-    func restart(_ service: Service) async -> Outcome {
+    func restart(_ service: Service) async -> RestartOutcome {
         try? await Task.sleep(for: .seconds(1.2))
         return switch service.id {
         case "fontd": .failed(.didNotStop)

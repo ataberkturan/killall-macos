@@ -1,15 +1,14 @@
 import Testing
 @testable import RestartCore
 
-struct MenuModelTests {
+struct MenuStateTests {
     let catalog: Catalog
-    var menu: MenuModel
+    var menu: MenuState
 
     init() throws {
         catalog = try Catalog.bundled()
         let audio = ["coreaudiod", "systemsoundserverd"].compactMap(catalog.service(id:))
-        menu = MenuModel(catalog: catalog) { $0 == "no sound" ? audio : [] }
-        menu.availability = Dictionary(uniqueKeysWithValues: catalog.services.map { ($0.id, .ready) })
+        menu = MenuState(catalog: catalog) { $0 == "no sound" ? audio : [] }
     }
 
     private func service(_ id: String) throws -> Service { try #require(catalog.service(id: id)) }
@@ -54,7 +53,6 @@ struct MenuModelTests {
 
     @Test mutating func backReturnsHome() {
         menu.open(.audio)
-        #expect(menu.isEnabled(.back))
         menu.goBack()
         #expect(menu.screen == .home)
     }
@@ -95,58 +93,6 @@ struct MenuModelTests {
         menu.move(.down)
         menu.move(.right)
         #expect(menu.selection == 19)
-    }
-
-    @Test mutating func disabledServicesCanBeSelectedButNotActivated() throws {
-        let dock = try service("Dock")
-        for value in [Availability.notRunning, .missing] {
-            menu.availability["Dock"] = value
-            #expect(!menu.isEnabled(.service(dock)))
-        }
-        menu.select(3)
-        #expect(menu.selection == 3)
-    }
-
-    @Test mutating func rowStateFollowsPrecedence() throws {
-        let dock = try service("Dock")
-        #expect(menu.rowState(of: dock) == .ready)
-        menu.restarting = ["Dock"]
-        #expect(menu.rowState(of: dock) == .restarting)
-        #expect(!menu.isEnabled(.service(dock)))
-        menu.availability["Dock"] = .notRunning
-        #expect(menu.rowState(of: dock) == .restarting)
-        menu.availability["Dock"] = .missing
-        #expect(menu.rowState(of: dock) == .missing)
-        menu.restarting = []
-        menu.availability["Dock"] = nil
-        #expect(menu.rowState(of: dock) == .notRunning)
-    }
-
-    /// Choosing it leads to the one-time approval, so it has to be activatable.
-    @Test mutating func serviceThatNeedsApprovalCanBeChosenButIsNotInRestartAll() throws {
-        let dock = try service("Dock")
-        menu.availability["Dock"] = .needsHelper
-        #expect(menu.rowState(of: dock) == .needsHelper)
-        #expect(menu.isEnabled(.service(dock)))
-        #expect(!menu.restartAllTargets(in: .interface).contains(dock))
-    }
-
-    @Test func lockedServiceIsNeverEnabled() {
-        let locked = Service.other(id: "WindowServer", risk: .locked)
-        #expect(locked.category == nil)
-        #expect(menu.rowState(of: locked) == .locked)
-        #expect(!menu.isEnabled(.service(locked)))
-    }
-
-    @Test func restartAllCoversOnlyReadySafeServices() {
-        let targets = menu.restartAllTargets(in: .interface).map(\.id)
-        #expect(targets.contains("Dock"))
-        #expect(!targets.contains("Finder"))
-    }
-
-    @Test mutating func restartAllIsDisabledWithoutTargets() {
-        menu.availability = [:]
-        #expect(!menu.isEnabled(.restartAll(.interface)))
     }
 
     @Test mutating func resetStartsOver() {

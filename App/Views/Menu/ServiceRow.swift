@@ -3,6 +3,7 @@ import RestartCore
 
 /// A large row: icon, name, one line below it, and sometimes a label or symbol at the end.
 final class ServiceRow: ChoiceView {
+    // MARK: - Properties
     static let height: CGFloat = 50
 
     struct Content {
@@ -23,7 +24,10 @@ final class ServiceRow: ChoiceView {
     private let trailingLabel: NSTextField
     private let trailingImage = NSImageView()
     private let icon: IconView
+    override var cornerRadius: CGFloat { 12 }
+    override var fillColor: NSColor? { isSelected ? .selectedContentBackgroundColor : nil }
 
+    // MARK: - Initialization
     init(_ content: Content) {
         self.content = content
         name = .menuLabel(content.name, size: 14, weight: .semibold)
@@ -40,9 +44,7 @@ final class ServiceRow: ChoiceView {
         updateColors()
     }
 
-    override var cornerRadius: CGFloat { 12 }
-    override var fillColor: NSColor? { isSelected ? .selectedContentBackgroundColor : nil }
-
+    // MARK: - Methods
     override func selectionChanged() {
         super.selectionChanged()
         updateColors()
@@ -82,7 +84,9 @@ final class ServiceRow: ChoiceView {
     }
 }
 
+// MARK: - ServiceRow.Content Extension
 extension ServiceRow.Content {
+    // MARK: - Initialization
     init(_ service: Service, state: RowState) {
         let style = service.category?.style ?? .other
         name = service.name

@@ -21,7 +21,11 @@ The PRD has three parts that can each ship and be tested alone. This is the firs
 **Progress, December 29, 2026:** the interface was built first, on sample data, at the owner's request.
 Done: Task 5, Task 6 and the interface of Task 7, plus the approval, locked and Other Services rows.
 Not started: Tasks 1, 3, 4 and 8, the search engine and launchd data of Task 2, and Open at Login's
-registration. `App/Preview/PreviewServices.swift` stands in for all of them and is to be deleted.
+registration. `App/Services/PreviewRestartService.swift` stands in for all of them and is to be deleted.
+
+The code has since moved to the MV layers in [AGENTS.md](../../../AGENTS.md). Where this plan differs,
+the code wins: `MenuModel` is split into `MenuState` (screen, selection) and `RestartStore`
+(availability, restarts in flight, confirmations), and Tasks 2, 3, 4 and 7 implement the `RestartService` protocol.
 
 ## Global Constraints
 
@@ -52,27 +56,27 @@ registration. `App/Preview/PreviewServices.swift` stands in for all of them and 
 
 ```
 Core/Package.swift                              library RestartCore + tests
-Core/Sources/RestartCore/Service.swift          Service, ServiceCategory, RiskLevel, Relaunch
-Core/Sources/RestartCore/Catalog.swift          loads Catalog.json
+Core/Sources/RestartCore/Models/                 Service, Catalog, RestartResult
+Core/Sources/RestartCore/Enums/                  ServiceCategory, RiskLevel, Availability, RowState, RestartOutcome
 Core/Sources/RestartCore/Resources/Catalog.json generated, checked in
-Core/Sources/RestartCore/TextMatching.swift     folding, tokens, stems, typos
-Core/Sources/RestartCore/ServiceSearch.swift    ranking
-Core/Sources/RestartCore/ProcessLookup.swift    protocol + libproc version
-Core/Sources/RestartCore/ServiceRestarter.swift signal, wait, verify
-Core/Sources/RestartCore/MenuModel.swift        what the menu shows and what is selected
+Core/Sources/RestartCore/Services/TextMatching.swift folding, tokens, stems, typos
+Core/Sources/RestartCore/Services/ServiceSearch.swift ranking
+Core/Sources/RestartCore/Services/ProcessLookup.swift protocol + libproc version
+Core/Sources/RestartCore/Services/ServiceRestarter.swift signal, wait, verify
+Core/Sources/RestartCore/Services/RestartService.swift protocol the store uses
+Core/Sources/RestartCore/DataStore/RestartStore.swift  app state and restart rules
+Core/Sources/RestartCore/Views/Menu/MenuState.swift    what the menu shows and what is selected
 Core/Tests/RestartCoreTests/*Tests.swift        one file per source file
 Scripts/make-catalog.py                         SERVICES.md + launchd plists -> Catalog.json
 KillallMac.xcodeproj                            app target, links Core
 App/main.swift, AppDelegate.swift               launch
-App/StatusItemController.swift                  status item, menu, wiring
-App/SearchFieldView.swift                       search row
-App/MenuContentView.swift                       lays out rows and tiles
-App/ChoiceView.swift, ServiceRow.swift, CategoryTile.swift
-App/CategoryStyle.swift                         symbol, short name and color per category
-App/AppIcon.icon                                Icon Composer document (exists, generated)
-App/Assets.xcassets/MenuBarIcon.imageset        menu bar template glyph (SVG)
+App/Views/StatusItem/                           status item, menu, wiring
+App/Views/Menu/                                 search row, content view, rows, tiles, category style
+App/DesignSystem/                               ChoiceView, IconView, menu label
+App/Resources/AppIcon.icon                      Icon Composer document (exists, generated)
+App/Resources/Assets.xcassets/MenuBarIcon.imageset menu bar template glyph (SVG)
 Scripts/make-icon.py                            draws the icon document and the menu bar glyph (exists)
-App/RestartAlerts.swift                         confirmation and failure alerts
+App/Views/Alerts/RestartAlerts.swift            confirmation and failure alerts
 docs/COMPATIBILITY.md                           what happened when each service was tried
 ```
 

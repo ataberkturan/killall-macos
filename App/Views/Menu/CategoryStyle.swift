@@ -3,6 +3,7 @@ import RestartCore
 
 /// How a category looks: its symbol, color and names.
 struct CategoryStyle {
+    // MARK: - Properties
     let tileName: String
     let fullName: String
     let symbol: String
@@ -12,7 +13,9 @@ struct CategoryStyle {
     static let other = CategoryStyle(tileName: "", fullName: "", symbol: "gearshape", color: .systemGray)
 }
 
+// MARK: - ServiceCategory Extension
 extension ServiceCategory {
+    // MARK: - Properties
     var style: CategoryStyle {
         switch self {
         case .interface: .init(tileName: String(localized: "Interface"), fullName: String(localized: "Interface"), symbol: "macwindow", color: .systemBlue)

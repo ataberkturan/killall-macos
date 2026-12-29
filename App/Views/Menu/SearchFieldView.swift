@@ -2,8 +2,10 @@ import AppKit
 
 /// The menu's first row. The field takes the keyboard as soon as the menu opens.
 final class SearchFieldView: NSView {
+    // MARK: - Properties
     let field = NSSearchField()
 
+    // MARK: - Initialization
     init() {
         super.init(frame: NSRect(x: 0, y: 0, width: MenuContentView.width, height: 44))
         field.controlSize = .large
@@ -19,6 +21,7 @@ final class SearchFieldView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
+    // MARK: - Methods
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         guard window != nil else { return }
