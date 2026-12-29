@@ -21,7 +21,8 @@ The PRD has three parts that can each ship and be tested alone. This is the firs
 **Progress, December 29, 2026:** the interface was built first, on sample data, at the owner's request.
 Done: Task 5, Task 6 and the interface of Task 7, plus the approval, locked and Other Services rows.
 Not started: Tasks 1, 3, 4 and 8, the search engine and launchd data of Task 2, and Open at Login's
-registration. `App/Services/PreviewRestartService.swift` stands in for all of them and is to be deleted.
+registration. `App/Services/PreviewRestartService.swift` stood in for all of them. [The backend plan](2026-12-29-backend.md)
+replaced those tasks and deleted it.
 
 The code has since moved to the MV layers in [AGENTS.md](../../../AGENTS.md). Where this plan differs,
 the code wins: `MenuModel` is split into `MenuState` (screen, selection) and `RestartStore`

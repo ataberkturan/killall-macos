@@ -4,9 +4,10 @@ Native macOS menu bar app that restarts macOS system services (Dock, Notificatio
 Center, Bluetooth, Core Audio and so on) from one place. Product scope lives in
 [docs/PRD.md](docs/PRD.md). Read it before adding or changing features.
 
-Status: the interface is built and runs on sample data. Nothing restarts a real service yet:
-`App/Services/PreviewRestartService.swift` invents availability, search and results until the backend
-replaces it.
+Status: the backend is real. The app restarts the user's own services itself, and system services through a
+privileged helper that an administrator approves once. The helper needs a build signed with the team's
+certificate; an ad hoc build runs without it. What has been tried on a real Mac is in
+[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ```bash
 swift test --package-path Core
@@ -14,7 +15,10 @@ xcodebuild -project KillallMac.xcodeproj -scheme KillallMac -derivedDataPath bui
 open build/Build/Products/Debug/KillallMac.app
 ```
 
-`Scripts/make-catalog.py` regenerates `Catalog.json` from `docs/SERVICES.md`;
+Without the team's certificate, add `CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=` to the `xcodebuild` command.
+
+`Scripts/make-catalog.py` regenerates `Catalog.json` from `docs/SERVICES.md` and this Mac's launchd property
+lists, so run it on the newest supported macOS;
 `Scripts/make-icon.py` regenerates the app icon and the menu bar glyph.
 
 ## Principles
@@ -37,7 +41,9 @@ parts (`@Environment`, `body`, style protocols) don't apply here.
 | Layer | Where | Holds |
 |---|---|---|
 | Models, Enums | `Core/.../Models`, `Enums` | data shapes and shared enums |
-| Services | `Core/.../Services` (protocol), `App/Services` | the work: lookup, search, restarting. No app state |
+| Services | `Core/.../Services` (protocol), `App/Services` | the work: search, scanning, restarting. No app state. `App/Services` holds only what needs ServiceManagement and XPC |
+| Shared with the helper | `Core/.../ServiceControl` | process table, signals, launchd job index, locked list, stop sequence, helper contract. Foundation, Darwin and Security only |
+| Helper | `Helper` | the launch daemon: an XPC listener around `HelperRequestHandler` |
 | DataStore | `Core/.../DataStore/RestartStore` | app state and the rules that depend on it. `@Observable` |
 | Views | `App/Views/<Surface>` | drawing, input, alerts. `Core/.../Views/Menu/MenuState` is the menu's own state, in Core so it can be tested |
 | DesignSystem | `App/DesignSystem` | reusable views that know no service, store or category |
@@ -95,10 +101,17 @@ macOS 26. Build with the current SDK.
   can hit the wrong process.
 - Re-check the PID's path and owner immediately before signalling, because PIDs are reused.
 - Send `SIGTERM` first. Use `SIGKILL` only if the process survives the timeout.
-- Services with `KeepAlive` should return with a new PID. On-demand services may stay
-  stopped until something needs them; that is a success, not a failure.
+- Few services have `KeepAlive`; most return because something asks for them. A new instance is "restarted",
+  none is "starts when needed", and only a kept-alive service that stays away is a failure.
 - Processes owned by the current user are signalled by the app. Everything else goes
   through the privileged helper.
+- Whoever stops a process doesn't decide the result. The app reads the process table afterwards.
+- A service is a process name plus launchd jobs (label and domain). Resolve paths from Apple's property lists
+  at run time; never store them. Jobs that share an executable are restarted once.
+- A process belongs to a job only when its resolved path is the job's program, its parent is PID 1, its owner
+  fits (this user for agents, a UID below 500 for daemons) and it is Apple's code. Check all of it and the
+  start time again before every signal.
+- Don't run `launchctl` or any other subprocess.
 - Never disable, unload or edit an Apple service, and never ask users to turn off SIP.
 
 ## Privileged helper
@@ -108,8 +121,10 @@ The helper runs as root, so treat every message to it as hostile.
 - Register it with `SMAppService.daemon(plistName:)`. Do not use `SMJobBless`,
   `AuthorizationExecuteWithPrivileges`, or `sudo` through AppleScript.
 - Both XPC sides enforce a code signing requirement.
-- The XPC interface accepts a service identifier, never a PID, path, signal number or
-  shell command. The helper resolves the identifier itself and enforces the locked list.
+- The XPC interface accepts one string, the launchd label of a system job Apple ships. Never a PID, path,
+  signal number or shell command. The helper resolves the label itself and enforces `LockedServices`.
+- The team identifier is in `HelperConstants`, `Support/…helper.plist` and the project. Tests keep them equal.
+- An ad hoc build never registers the helper and says so. Never relax a signature check to make a build work.
 - Never run a shell. Keep the helper small and free of third-party dependencies.
 
 ## Swift
@@ -143,7 +158,8 @@ reference; the AppKit-only rule above wins.
 
 ## Testing and safety
 
-- Unit tests never signal real processes. Put process listing and signalling behind protocols.
+- Unit tests never signal real processes. `FakeSystem` stands in for the process table, the clock and signals.
+  Tests about "this Mac" only read. No test calls `SystemSignalSender.send`.
 - **Do not restart a real service on the developer's Mac without asking first.** Name the
   service and what it will interrupt. Never signal `WindowServer` or `loginwindow`: both
   end the login session.

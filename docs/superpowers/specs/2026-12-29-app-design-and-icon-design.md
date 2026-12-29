@@ -220,7 +220,13 @@ text and buttons below are specified. The default button is listed first.
 | Restart failed | "\(name) Couldn't Be Restarted" | One of the three reasons in Task 7 of the first plan | OK |
 | Restart All with failures | "N Services Couldn't Be Restarted" (singular: "\(name) Couldn't Be Restarted") | The failed services, one per line, then "The other N services in \(category) restarted." | OK |
 
-- Confirmation is asked once per service, as the first plan says. Other Services ask every
+The backend added three texts:
+
+- A fourth reason for "Restart failed": "The part of KillAll that restarts system services didn't respond. The service is still running."
+- "\(name) Can't Be Restarted by This Copy", for a system service in a build that isn't signed by the developer.
+- "Open at Login Couldn't Be Changed", with the system's own reason.
+
+- Confirmation is asked once per service and launch. Other Services ask every
   time.
 - Restart All never asks: it only covers safe services. "Starts When Needed" counts as
   restarted. When exactly one service fails, the single "Restart failed" alert is shown, with

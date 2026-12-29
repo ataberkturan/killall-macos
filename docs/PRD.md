@@ -114,8 +114,8 @@ The entire app must look right with Liquid Glass.
 
 ## Service catalog
 
-Source: the launchd definitions on macOS 27.0.1 (26A434). The system defines 485 agents and
-425 daemons. Not all of them run, and most have no name that means anything to a user. So
+Source: the launchd definitions on macOS 27.0.1 (26A434). The system defines 486 agents and
+425 daemons, and 13 more under `/Library/Apple`. Not all of them run, and most have no name that means anything to a user. So
 there are two layers:
 
 1. **Curated catalog:** the services below, each with a clear name, category, risk level,
@@ -123,8 +123,9 @@ there are two layers:
 2. **Other Services:** running Apple services that are not in the catalog. They are found
    automatically, listed by process name, and always ask for confirmation.
 
-The User and Root columns follow who owned each process on this Mac. *User* services restart
-without a password. *Root* services need the helper.
+*User* services run as the person and restart without approval. *Root* services are launch daemons.
+They run as root or as a system account such as `_coreaudiod`, and need the helper. `cfprefsd` and
+`lsd` run both ways, and both copies are restarted.
 
 | Category | User | Root |
 |---|---|---|
@@ -151,7 +152,7 @@ without a password. *Root* services need the helper.
 |---|---|---|
 | Safe | Dock, NotificationCenter | Restarts with one click |
 | Disruptive | coreaudiod, bluetoothd, airportd, backupd | Says what will be interrupted and asks for confirmation the first time |
-| Locked | WindowServer, loginwindow, launchd, watchdogd, logd, opendirectoryd, securityd | Can't be restarted |
+| Locked | WindowServer, loginwindow, launchd, watchdogd, logd, opendirectoryd, securityd, and everything else in `LockedServices` that the system depends on or that protects the Mac, its disks or its keys | Can't be restarted until it has been tried on purpose |
 
 Restarting WindowServer or loginwindow closes the session and every open app, which breaks
 the core rule. Any service that turns out to end the session or restart the Mac during
@@ -177,17 +178,17 @@ processes and recommends `kill` instead
 Simulator runs processes with the same names as macOS ones, and `killall` by name could stop
 those too.
 
-**Checking the result.** Services that always run are expected to return with a new PID.
-Services that start on demand may not return right away. That is normal, and is shown as
-"Starts When Needed".
+**Checking the result.** A service that launchd keeps alive is expected back within 15 seconds.
+Most services start on demand instead. If one hasn't returned after 3 seconds, that is normal and
+is shown as "Starts When Needed".
 
 **Permissions.** Services such as Notification Center and Dock belong to the user, so they
 don't need `sudo`. For root services the app includes a helper daemon (`SMAppService`), which
 an administrator approves once in System Settings. The app asks the first time someone
 restarts a root service.
 
-**Helper security.** The helper accepts only a service identifier, never a PID, path or
-command. It accepts connections only from the app we signed.
+**Helper security.** The helper accepts only the launchd label of a system service, never a PID, path or
+command. It looks the label up in Apple's own property lists and refuses locked services. It accepts connections only from the app we signed.
 
 **Minimum version:** macOS 26, the first version with Liquid Glass.
 
@@ -233,9 +234,9 @@ no Developer ID certificate installed yet. One is needed before release.
 
 1. **Prototype:** search inside the menu (done, pending a real keyboard check), then the
    restart method with one user service and one root service.
-2. **Menu and user services:** catalog, search, categories, results.
-3. **Helper daemon:** root services, approval flow, security review.
-4. **Finish:** Other Services, accessibility, Liquid Glass checks, app icon.
+2. **Menu and user services:** catalog, search, categories, results (built; most restarts still to be tried, see [COMPATIBILITY.md](COMPATIBILITY.md)).
+3. **Helper daemon:** root services, approval flow, security review (built; not yet approved or run on a Mac).
+4. **Finish:** Other Services (built), accessibility, Liquid Glass checks, app icon.
 5. **Release:** signing, notarization, distribution.
 
 ## Open decisions
