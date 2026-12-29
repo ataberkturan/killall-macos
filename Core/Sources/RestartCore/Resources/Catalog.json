@@ -1,0 +1,974 @@
+[
+ {
+  "id": "Dock",
+  "name": "Dock",
+  "summary": "Fixes a frozen Dock",
+  "problems": [
+   "dock missing",
+   "dock stuck",
+   "mission control not working",
+   "launchpad"
+  ],
+  "category": "interface",
+  "risk": "safe"
+ },
+ {
+  "id": "Finder",
+  "name": "Finder",
+  "summary": "Fixes frozen Finder windows",
+  "problems": [
+   "finder not responding",
+   "desktop icons missing",
+   "folder won't open"
+  ],
+  "category": "interface",
+  "risk": "disruptive",
+  "interruption": "Finder windows will close and file copies in progress will stop."
+ },
+ {
+  "id": "SystemUIServer",
+  "name": "Menu Bar Extras",
+  "summary": "Fixes stuck menu bar items",
+  "problems": [
+   "menu bar icon missing",
+   "menu bar frozen"
+  ],
+  "category": "interface",
+  "risk": "safe"
+ },
+ {
+  "id": "ControlCenter",
+  "name": "Control Center",
+  "summary": "Fixes a stuck Control Center",
+  "problems": [
+   "control center won't open",
+   "wifi icon missing",
+   "clock frozen"
+  ],
+  "category": "interface",
+  "risk": "safe"
+ },
+ {
+  "id": "MenuBarAgent",
+  "name": "Menu Bar",
+  "summary": "Fixes a frozen menu bar",
+  "problems": [
+   "menu bar missing",
+   "menu bar not responding"
+  ],
+  "category": "interface",
+  "risk": "safe"
+ },
+ {
+  "id": "WindowManager",
+  "name": "Window Manager",
+  "summary": "Fixes Stage Manager and tiling",
+  "problems": [
+   "stage manager stuck",
+   "window tiling not working",
+   "windows won't snap"
+  ],
+  "category": "interface",
+  "risk": "safe"
+ },
+ {
+  "id": "WallpaperAgent",
+  "name": "Wallpaper",
+  "summary": "Fixes blank or stuck wallpaper",
+  "problems": [
+   "black desktop",
+   "wallpaper not changing",
+   "high memory wallpaper"
+  ],
+  "category": "interface",
+  "risk": "safe"
+ },
+ {
+  "id": "NotificationCenter",
+  "name": "Notification Center",
+  "summary": "Fixes notifications that won’t close",
+  "problems": [
+   "notification stuck",
+   "banner won't go away",
+   "notification center crashed"
+  ],
+  "category": "notifications",
+  "risk": "safe"
+ },
+ {
+  "id": "usernoted",
+  "name": "Notification Delivery",
+  "summary": "Fixes missing app notifications",
+  "problems": [
+   "not getting notifications",
+   "no alerts"
+  ],
+  "category": "notifications",
+  "risk": "safe"
+ },
+ {
+  "id": "usernotificationsd",
+  "name": "Push Alerts",
+  "summary": "Fixes delayed or missing alerts",
+  "problems": [
+   "notifications late",
+   "alerts not showing"
+  ],
+  "category": "notifications",
+  "risk": "safe"
+ },
+ {
+  "id": "donotdisturbd",
+  "name": "Focus",
+  "summary": "Fixes a stuck Focus mode",
+  "problems": [
+   "do not disturb won't turn off",
+   "focus not syncing"
+  ],
+  "category": "notifications",
+  "risk": "safe"
+ },
+ {
+  "id": "chronod",
+  "name": "Widgets",
+  "summary": "Fixes widgets that don’t update",
+  "problems": [
+   "widget blank",
+   "widget stuck",
+   "widget not refreshing"
+  ],
+  "category": "notifications",
+  "risk": "safe"
+ },
+ {
+  "id": "liveactivitiesd",
+  "name": "Live Activities",
+  "summary": "Fixes stuck Live Activities",
+  "problems": [
+   "live activity won't go away",
+   "live activity missing"
+  ],
+  "category": "notifications",
+  "risk": "safe"
+ },
+ {
+  "id": "coreaudiod",
+  "name": "Audio",
+  "summary": "Fixes missing or crackling sound",
+  "problems": [
+   "no sound",
+   "speakers not working",
+   "microphone not working",
+   "audio crackling"
+  ],
+  "category": "audio",
+  "risk": "disruptive",
+  "interruption": "Sound will stop for a moment."
+ },
+ {
+  "id": "audiomxd",
+  "name": "Audio Routing",
+  "summary": "Fixes sound on wrong device",
+  "problems": [
+   "wrong speaker",
+   "headphones not switching",
+   "audio output"
+  ],
+  "category": "audio",
+  "risk": "disruptive",
+  "interruption": "Sound will stop for a moment."
+ },
+ {
+  "id": "systemsoundserverd",
+  "name": "System Sounds",
+  "summary": "Fixes missing alert sounds",
+  "problems": [
+   "no alert sound",
+   "beep not playing"
+  ],
+  "category": "audio",
+  "risk": "safe"
+ },
+ {
+  "id": "mediaremoted",
+  "name": "Media Controls",
+  "summary": "Fixes unresponsive play and pause",
+  "problems": [
+   "media keys not working",
+   "now playing stuck",
+   "play button"
+  ],
+  "category": "audio",
+  "risk": "safe"
+ },
+ {
+  "id": "mediaremoteagent",
+  "name": "Now Playing",
+  "summary": "Fixes stuck Now Playing info",
+  "problems": [
+   "wrong song showing",
+   "now playing frozen"
+  ],
+  "category": "audio",
+  "risk": "safe"
+ },
+ {
+  "id": "bluetoothd",
+  "name": "Bluetooth",
+  "summary": "Fixes Bluetooth connection problems",
+  "problems": [
+   "airpods won't connect",
+   "bluetooth not working",
+   "mouse disconnecting",
+   "keyboard disconnected"
+  ],
+  "category": "bluetooth",
+  "risk": "disruptive",
+  "interruption": "Bluetooth devices will disconnect for a moment."
+ },
+ {
+  "id": "bluetoothuserd",
+  "name": "Bluetooth Accounts",
+  "summary": "Fixes missing paired devices",
+  "problems": [
+   "paired device missing",
+   "bluetooth device not showing"
+  ],
+  "category": "bluetooth",
+  "risk": "safe"
+ },
+ {
+  "id": "BTLEServer",
+  "name": "Bluetooth Low Energy",
+  "summary": "Fixes low-energy accessory connections",
+  "problems": [
+   "sensor not connecting",
+   "accessory battery missing"
+  ],
+  "category": "bluetooth",
+  "risk": "safe"
+ },
+ {
+  "id": "AMPDeviceDiscoveryAgent",
+  "name": "iPhone & iPad Discovery",
+  "summary": "Fixes iPhone missing in Finder",
+  "problems": [
+   "iphone not showing",
+   "ipad not detected",
+   "can't sync iphone"
+  ],
+  "category": "bluetooth",
+  "risk": "safe"
+ },
+ {
+  "id": "usbmuxd",
+  "name": "USB Devices",
+  "summary": "Fixes iPhone USB connections",
+  "problems": [
+   "iphone usb not working",
+   "cable not recognized",
+   "xcode can't see iphone"
+  ],
+  "category": "bluetooth",
+  "risk": "safe"
+ },
+ {
+  "id": "airportd",
+  "name": "Wi-Fi",
+  "summary": "Fixes Wi-Fi connection problems",
+  "problems": [
+   "wifi not working",
+   "no networks found",
+   "wifi keeps dropping"
+  ],
+  "category": "network",
+  "risk": "disruptive",
+  "interruption": "Wi-Fi will disconnect for a moment."
+ },
+ {
+  "id": "WiFiAgent",
+  "name": "Wi-Fi Prompts",
+  "summary": "Fixes missing Wi-Fi prompts",
+  "problems": [
+   "wifi password window",
+   "join network not showing"
+  ],
+  "category": "network",
+  "risk": "safe"
+ },
+ {
+  "id": "mDNSResponder",
+  "name": "DNS & Bonjour",
+  "summary": "Fixes websites that won’t load",
+  "problems": [
+   "server not found",
+   "dns not working",
+   "printer not found",
+   "internet connected but no pages"
+  ],
+  "category": "network",
+  "risk": "safe"
+ },
+ {
+  "id": "mDNSResponderHelper",
+  "name": "DNS Helper",
+  "summary": "Helps DNS recover from errors",
+  "problems": [
+   "dns not working"
+  ],
+  "category": "network",
+  "risk": "safe"
+ },
+ {
+  "id": "symptomsd",
+  "name": "Network Diagnostics",
+  "summary": "Fixes wrong connection status",
+  "problems": [
+   "says offline",
+   "no internet warning"
+  ],
+  "category": "network",
+  "risk": "safe"
+ },
+ {
+  "id": "nesessionmanager",
+  "name": "VPN & Filters",
+  "summary": "Fixes stuck VPN connections",
+  "problems": [
+   "vpn won't connect",
+   "vpn won't disconnect"
+  ],
+  "category": "network",
+  "risk": "disruptive",
+  "interruption": "VPN connections will disconnect."
+ },
+ {
+  "id": "networkserviceproxy",
+  "name": "Private Relay",
+  "summary": "Fixes iCloud Private Relay problems",
+  "problems": [
+   "private relay unavailable",
+   "slow browsing"
+  ],
+  "category": "network",
+  "risk": "safe"
+ },
+ {
+  "id": "nsurlsessiond",
+  "name": "Background Transfers",
+  "summary": "Fixes stuck background downloads",
+  "problems": [
+   "download stuck",
+   "high network use"
+  ],
+  "category": "network",
+  "risk": "safe"
+ },
+ {
+  "id": "sharingd",
+  "name": "AirDrop & Sharing",
+  "summary": "Fixes AirDrop not finding devices",
+  "problems": [
+   "airdrop not working",
+   "can't send file",
+   "share menu stuck"
+  ],
+  "category": "airdrop",
+  "risk": "disruptive",
+  "interruption": "AirDrop transfers in progress will stop."
+ },
+ {
+  "id": "rapportd",
+  "name": "Nearby Devices",
+  "summary": "Fixes connections between Apple devices",
+  "problems": [
+   "devices can't see each other",
+   "sidecar not connecting"
+  ],
+  "category": "airdrop",
+  "risk": "safe"
+ },
+ {
+  "id": "useractivityd",
+  "name": "Handoff",
+  "summary": "Fixes Handoff and Universal Clipboard",
+  "problems": [
+   "copy paste between iphone and mac",
+   "handoff not showing"
+  ],
+  "category": "airdrop",
+  "risk": "safe"
+ },
+ {
+  "id": "ContinuityCaptureAgent",
+  "name": "Continuity Camera",
+  "summary": "Fixes iPhone used as webcam",
+  "problems": [
+   "iphone camera not showing",
+   "continuity camera"
+  ],
+  "category": "airdrop",
+  "risk": "disruptive",
+  "interruption": "Apps using the camera will lose video for a moment."
+ },
+ {
+  "id": "AirPlayXPCHelper",
+  "name": "AirPlay",
+  "summary": "Fixes AirPlay connection problems",
+  "problems": [
+   "apple tv not showing",
+   "can't mirror screen",
+   "airplay"
+  ],
+  "category": "airdrop",
+  "risk": "disruptive",
+  "interruption": "AirPlay will disconnect."
+ },
+ {
+  "id": "AirPlayUIAgent",
+  "name": "AirPlay Prompts",
+  "summary": "Fixes missing AirPlay prompts",
+  "problems": [
+   "airplay code not showing"
+  ],
+  "category": "airdrop",
+  "risk": "safe"
+ },
+ {
+  "id": "wifip2pd",
+  "name": "AirDrop Wireless Link",
+  "summary": "Fixes failing AirDrop transfers",
+  "problems": [
+   "airdrop waiting",
+   "airdrop failed",
+   "airdrop slow"
+  ],
+  "category": "airdrop",
+  "risk": "disruptive",
+  "interruption": "AirDrop transfers in progress will stop."
+ },
+ {
+  "id": "appleh13camerad",
+  "name": "Built-in Camera",
+  "summary": "Fixes the built-in camera",
+  "problems": [
+   "camera not working",
+   "facetime camera black",
+   "no camera available"
+  ],
+  "category": "camera",
+  "risk": "disruptive",
+  "interruption": "Apps using the camera will lose video for a moment."
+ },
+ {
+  "id": "cameracaptured",
+  "name": "Camera Capture",
+  "summary": "Fixes black camera video",
+  "problems": [
+   "black video",
+   "webcam frozen"
+  ],
+  "category": "camera",
+  "risk": "disruptive",
+  "interruption": "Apps using the camera will lose video for a moment."
+ },
+ {
+  "id": "corebrightnessd",
+  "name": "Brightness & Night Shift",
+  "summary": "Fixes brightness and Night Shift",
+  "problems": [
+   "brightness stuck",
+   "night shift won't turn off",
+   "true tone"
+  ],
+  "category": "camera",
+  "risk": "safe"
+ },
+ {
+  "id": "replayd",
+  "name": "Screen Recording",
+  "summary": "Fixes stuck screen recording",
+  "problems": [
+   "screen recording won't stop",
+   "can't record screen",
+   "screen sharing in calls"
+  ],
+  "category": "camera",
+  "risk": "disruptive",
+  "interruption": "Screen recording and sharing in progress will stop."
+ },
+ {
+  "id": "screencaptureui",
+  "name": "Screenshots",
+  "summary": "Fixes screenshots that won’t work",
+  "problems": [
+   "screenshot not working",
+   "screenshot toolbar stuck"
+  ],
+  "category": "camera",
+  "risk": "safe"
+ },
+ {
+  "id": "Spotlight",
+  "name": "Spotlight",
+  "summary": "Fixes a stuck Spotlight window",
+  "problems": [
+   "spotlight won't open",
+   "search bar frozen",
+   "command space"
+  ],
+  "category": "spotlight",
+  "risk": "safe"
+ },
+ {
+  "id": "mds",
+  "name": "Spotlight Index",
+  "summary": "Fixes missing file results",
+  "problems": [
+   "can't find files",
+   "high cpu mds",
+   "indexing stuck"
+  ],
+  "category": "spotlight",
+  "risk": "safe"
+ },
+ {
+  "id": "corespotlightd",
+  "name": "App Search Index",
+  "summary": "Fixes missing app results",
+  "problems": [
+   "mail search not working",
+   "notes search empty",
+   "high cpu corespotlightd"
+  ],
+  "category": "spotlight",
+  "risk": "safe"
+ },
+ {
+  "id": "bird",
+  "name": "iCloud Drive",
+  "summary": "Fixes stuck iCloud Drive syncing",
+  "problems": [
+   "icloud not syncing",
+   "file waiting to upload",
+   "icloud drive stuck"
+  ],
+  "category": "icloud",
+  "risk": "safe"
+ },
+ {
+  "id": "cloudd",
+  "name": "iCloud Sync",
+  "summary": "Fixes apps not syncing",
+  "problems": [
+   "notes not syncing",
+   "icloud data old"
+  ],
+  "category": "icloud",
+  "risk": "safe"
+ },
+ {
+  "id": "fileproviderd",
+  "name": "Cloud Storage",
+  "summary": "Fixes stuck cloud files",
+  "problems": [
+   "dropbox stuck",
+   "google drive not syncing",
+   "onedrive",
+   "file won't download"
+  ],
+  "category": "icloud",
+  "risk": "safe"
+ },
+ {
+  "id": "accountsd",
+  "name": "Accounts",
+  "summary": "Fixes repeated account prompts",
+  "problems": [
+   "keeps asking for password",
+   "account error"
+  ],
+  "category": "icloud",
+  "risk": "safe"
+ },
+ {
+  "id": "akd",
+  "name": "Apple Account Sign-In",
+  "summary": "Fixes Apple Account sign-in",
+  "problems": [
+   "can't sign in",
+   "verification code not showing",
+   "apple id"
+  ],
+  "category": "icloud",
+  "risk": "safe"
+ },
+ {
+  "id": "apsd",
+  "name": "Push Connection",
+  "summary": "Fixes delayed messages and alerts",
+  "problems": [
+   "push not working",
+   "messages arrive late"
+  ],
+  "category": "icloud",
+  "risk": "safe"
+ },
+ {
+  "id": "photolibraryd",
+  "name": "Photos Library",
+  "summary": "Fixes Photos not loading",
+  "problems": [
+   "photos won't open",
+   "photos library stuck"
+  ],
+  "category": "photos",
+  "risk": "safe"
+ },
+ {
+  "id": "cloudphotod",
+  "name": "iCloud Photos",
+  "summary": "Fixes stuck iCloud Photos syncing",
+  "problems": [
+   "photos not syncing",
+   "photos not uploading"
+  ],
+  "category": "photos",
+  "risk": "safe"
+ },
+ {
+  "id": "photoanalysisd",
+  "name": "Photo Analysis",
+  "summary": "Calms busy photo analysis",
+  "problems": [
+   "high cpu photoanalysisd",
+   "fan loud",
+   "mac hot"
+  ],
+  "category": "photos",
+  "risk": "safe"
+ },
+ {
+  "id": "mediaanalysisd",
+  "name": "Media Analysis",
+  "summary": "Calms busy media analysis",
+  "problems": [
+   "high cpu mediaanalysisd",
+   "fan loud",
+   "mac hot"
+  ],
+  "category": "photos",
+  "risk": "safe"
+ },
+ {
+  "id": "imagent",
+  "name": "Messages",
+  "summary": "Fixes messages that won’t send",
+  "problems": [
+   "imessage not working",
+   "messages not syncing"
+  ],
+  "category": "messages",
+  "risk": "safe"
+ },
+ {
+  "id": "identityservicesd",
+  "name": "iMessage & FaceTime ID",
+  "summary": "Fixes iMessage and FaceTime activation",
+  "problems": [
+   "waiting for activation",
+   "imessage signed out"
+  ],
+  "category": "messages",
+  "risk": "safe"
+ },
+ {
+  "id": "callservicesd",
+  "name": "Calls",
+  "summary": "Fixes FaceTime and phone calls",
+  "problems": [
+   "facetime not ringing",
+   "call won't end",
+   "can't answer iphone calls"
+  ],
+  "category": "messages",
+  "risk": "disruptive",
+  "interruption": "Calls in progress may end."
+ },
+ {
+  "id": "pboard",
+  "name": "Clipboard",
+  "summary": "Fixes copy and paste",
+  "problems": [
+   "can't copy",
+   "can't paste",
+   "clipboard stuck"
+  ],
+  "category": "keyboard",
+  "risk": "disruptive",
+  "interruption": "The item you last copied will be lost."
+ },
+ {
+  "id": "TextInputMenuAgent",
+  "name": "Input Menu",
+  "summary": "Fixes the input source menu",
+  "problems": [
+   "keyboard language missing",
+   "input menu gone"
+  ],
+  "category": "keyboard",
+  "risk": "safe"
+ },
+ {
+  "id": "TextInputSwitcher",
+  "name": "Input Switcher",
+  "summary": "Fixes switching keyboard languages",
+  "problems": [
+   "can't change keyboard language",
+   "globe key"
+  ],
+  "category": "keyboard",
+  "risk": "safe"
+ },
+ {
+  "id": "AppleSpell",
+  "name": "Spelling",
+  "summary": "Fixes spelling and autocorrect",
+  "problems": [
+   "autocorrect not working",
+   "spell check stuck"
+  ],
+  "category": "keyboard",
+  "risk": "safe"
+ },
+ {
+  "id": "fontd",
+  "name": "Fonts",
+  "summary": "Fixes missing or garbled fonts",
+  "problems": [
+   "fonts not showing",
+   "strange characters",
+   "wrong font"
+  ],
+  "category": "keyboard",
+  "risk": "safe"
+ },
+ {
+  "id": "hidd",
+  "name": "Keyboard & Mouse Input",
+  "summary": "Fixes unresponsive keyboard or mouse",
+  "problems": [
+   "keyboard not typing",
+   "trackpad not working",
+   "mouse lag"
+  ],
+  "category": "keyboard",
+  "risk": "disruptive",
+  "interruption": "The keyboard and mouse will stop responding for a moment."
+ },
+ {
+  "id": "Siri",
+  "name": "Siri",
+  "summary": "Fixes a stuck Siri window",
+  "problems": [
+   "siri won't close",
+   "siri frozen"
+  ],
+  "category": "siri",
+  "risk": "safe"
+ },
+ {
+  "id": "assistantd",
+  "name": "Siri Requests",
+  "summary": "Fixes Siri not answering",
+  "problems": [
+   "siri not responding",
+   "siri not working"
+  ],
+  "category": "siri",
+  "risk": "safe"
+ },
+ {
+  "id": "corespeechd",
+  "name": "Voice Listening",
+  "summary": "Fixes \"Hey Siri\" detection",
+  "problems": [
+   "hey siri not working",
+   "siri can't hear me"
+  ],
+  "category": "siri",
+  "risk": "safe"
+ },
+ {
+  "id": "intelligenceplatformd",
+  "name": "Personal Intelligence",
+  "summary": "Fixes outdated personal suggestions",
+  "problems": [
+   "suggestions wrong",
+   "high cpu intelligenceplatformd"
+  ],
+  "category": "siri",
+  "risk": "safe"
+ },
+ {
+  "id": "modelmanagerd",
+  "name": "Apple Intelligence Models",
+  "summary": "Fixes stuck Apple Intelligence",
+  "problems": [
+   "writing tools not working",
+   "apple intelligence stuck"
+  ],
+  "category": "siri",
+  "risk": "safe"
+ },
+ {
+  "id": "iconservicesagent",
+  "name": "Icons",
+  "summary": "Fixes wrong or blank icons",
+  "problems": [
+   "app icon missing",
+   "generic icon",
+   "icons blank"
+  ],
+  "category": "previews",
+  "risk": "safe"
+ },
+ {
+  "id": "iconservicesd",
+  "name": "Icon Cache",
+  "summary": "Fixes icons that don’t update",
+  "problems": [
+   "old icon showing",
+   "icon not updating"
+  ],
+  "category": "previews",
+  "risk": "safe"
+ },
+ {
+  "id": "quicklookd",
+  "name": "Quick Look",
+  "summary": "Fixes blank file previews",
+  "problems": [
+   "space bar preview not working",
+   "preview blank"
+  ],
+  "category": "previews",
+  "risk": "safe"
+ },
+ {
+  "id": "cfprefsd",
+  "name": "Preferences",
+  "summary": "Fixes settings that don’t stick",
+  "problems": [
+   "settings not saving",
+   "defaults not applied"
+  ],
+  "category": "previews",
+  "risk": "safe"
+ },
+ {
+  "id": "lsd",
+  "name": "Open With",
+  "summary": "Fixes wrong default apps",
+  "problems": [
+   "file opens in wrong app",
+   "duplicate open with",
+   "link won't open"
+  ],
+  "category": "previews",
+  "risk": "safe"
+ },
+ {
+  "id": "locationd",
+  "name": "Location",
+  "summary": "Fixes wrong or missing location",
+  "problems": [
+   "location not working",
+   "wrong time zone",
+   "maps can't find me"
+  ],
+  "category": "location",
+  "risk": "safe"
+ },
+ {
+  "id": "routined",
+  "name": "Significant Locations",
+  "summary": "Fixes wrong location-based suggestions",
+  "problems": [
+   "commute suggestions wrong"
+  ],
+  "category": "location",
+  "risk": "safe"
+ },
+ {
+  "id": "calaccessd",
+  "name": "Calendar",
+  "summary": "Fixes missing calendar events",
+  "problems": [
+   "calendar not updating",
+   "events missing"
+  ],
+  "category": "location",
+  "risk": "safe"
+ },
+ {
+  "id": "remindd",
+  "name": "Reminders",
+  "summary": "Fixes reminders not syncing",
+  "problems": [
+   "reminders missing",
+   "reminder not showing"
+  ],
+  "category": "location",
+  "risk": "safe"
+ },
+ {
+  "id": "homed",
+  "name": "Home",
+  "summary": "Fixes unresponsive Home accessories",
+  "problems": [
+   "home app no response",
+   "lights not responding"
+  ],
+  "category": "location",
+  "risk": "safe"
+ },
+ {
+  "id": "backupd",
+  "name": "Time Machine",
+  "summary": "Fixes a stuck backup",
+  "problems": [
+   "time machine stuck",
+   "preparing backup",
+   "backup won't finish"
+  ],
+  "category": "backup",
+  "risk": "disruptive",
+  "interruption": "A backup in progress will stop."
+ },
+ {
+  "id": "softwareupdated",
+  "name": "Software Update",
+  "summary": "Fixes stuck update checks",
+  "problems": [
+   "update not showing",
+   "checking for updates forever",
+   "update won't download"
+  ],
+  "category": "backup",
+  "risk": "disruptive",
+  "interruption": "Update downloads in progress will stop."
+ },
+ {
+  "id": "appstoreagent",
+  "name": "App Store",
+  "summary": "Fixes stuck app downloads",
+  "problems": [
+   "app won't install",
+   "app update stuck",
+   "app store waiting"
+  ],
+  "category": "backup",
+  "risk": "safe"
+ }
+]

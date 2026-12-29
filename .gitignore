@@ -63,3 +63,5 @@ fastlane/test_output
 
 # Local tool logs
 firebase-debug.log
+
+build/

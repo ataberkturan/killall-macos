@@ -18,6 +18,11 @@ The PRD has three parts that can each ship and be tested alone. This is the firs
 2. **Next plan:** the privileged helper, root services and Other Services. It depends on the result of Task 1.
 3. **Last plan:** signing, notarization and release. The app icon already exists and is wired in here (Task 6).
 
+**Progress, December 29, 2026:** the interface was built first, on sample data, at the owner's request.
+Done: Task 5, Task 6 and the interface of Task 7, plus the approval, locked and Other Services rows.
+Not started: Tasks 1, 3, 4 and 8, the search engine and launchd data of Task 2, and Open at Login's
+registration. `App/Preview/PreviewServices.swift` stands in for all of them and is to be deleted.
+
 ## Global Constraints
 
 - Deployment target macOS 26.0. Swift 6 language mode with complete concurrency checking.

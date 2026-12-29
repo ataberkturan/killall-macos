@@ -4,8 +4,18 @@ Native macOS menu bar app that restarts macOS system services (Dock, Notificatio
 Center, Bluetooth, Core Audio and so on) from one place. Product scope lives in
 [docs/PRD.md](docs/PRD.md). Read it before adding or changing features.
 
-Status: no Xcode project yet. When it exists, add the exact build, test and run
-commands here, and only commands that have been run successfully.
+Status: the interface is built and runs on sample data. Nothing restarts a real service yet:
+`App/Preview/PreviewServices.swift` invents availability, search and results until the backend
+replaces it.
+
+```bash
+swift test --package-path Core
+xcodebuild -project KillallMac.xcodeproj -scheme KillallMac -derivedDataPath build build
+open build/Build/Products/Debug/KillallMac.app
+```
+
+`Scripts/make-catalog.py` regenerates `Catalog.json` from `docs/SERVICES.md`;
+`Scripts/make-icon.py` regenerates the app icon and the menu bar glyph.
 
 ## Principles
 

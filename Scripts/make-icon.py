@@ -86,5 +86,6 @@ design.mkdir(parents=True, exist_ok=True)
     f'<rect width="1024" height="1024" rx="230" fill="url(#b)"/><path fill="#FFFFFF" d="{COG}{HUB}"/>'))
 
 # Menu bar glyph: same idea, heavier and with fewer details so it survives at 18 points. Black, used as a template.
-GLYPH = cog(50, 51, 24, 12, 8, 283, [30, 75, 120, 165, 210, 255], 9, 13, 8.5, 1.15, 1.6) + dot(50, 51, 7.5)
-(design / "menu-bar.svg").write_text(svg(f'<path d="{GLYPH}"/>', 100))
+GLYPH = cog(50, 52, 26, 10, 15, 280, [50, 100, 150, 200, 250], 11, 12, 9, 1.35, 1.9) + dot(50, 52, 7)
+for path in (design / "menu-bar.svg", ROOT / "App/Assets.xcassets/MenuBarIcon.imageset/menu-bar.svg"):
+    path.write_text(svg(f'<path d="{GLYPH}"/>', 100))

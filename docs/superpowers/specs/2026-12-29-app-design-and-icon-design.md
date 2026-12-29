@@ -294,4 +294,5 @@ the Dock, Finder and the About panel.
 ## Open
 
 1. The app's public name (already open in the PRD).
-2. Whether the menu bar glyph survives the check above.
+2. Whether the menu bar glyph survives the check above. It was redrawn on December 29, 2026 with five
+   larger teeth and a bigger arrowhead; compared at 18 and 36 pixels, not yet next to Apple's icons.

@@ -1,0 +1,122 @@
+import AppKit
+import RestartCore
+
+/// Everything between the search field and the standard items at the bottom of the menu.
+final class MenuContentView: NSView {
+    static let width: CGFloat = 400
+    private static let inset: CGFloat = 8
+
+    var onPoint: (Int) -> Void = { _ in }
+    var onPress: (MenuChoice) -> Void = { _ in }
+
+    private var choiceViews: [ChoiceView] = []
+    private var nextY: CGFloat = 0
+
+    init() { super.init(frame: NSRect(x: 0, y: 0, width: Self.width, height: 10)) }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    override var isFlipped: Bool { true }
+
+    /// Draws the whole screen again. The menu resizes with this view's frame.
+    func show(_ model: MenuModel) {
+        subviews.forEach { $0.removeFromSuperview() }
+        choiceViews = []
+        nextY = 0
+
+        if case .home = model.screen { addHeader(String(localized: "Favorites")) }
+        if model.choices.isEmpty { addNoResults() }
+
+        var tileIndex = 0
+        var isShowingOthers = false
+        for (index, choice) in model.choices.enumerated() {
+            let view: ChoiceView
+            switch choice {
+            case .service(let service):
+                if service.category == nil, !isShowingOthers {
+                    isShowingOthers = true
+                    addHeader(String(localized: "Other Services"))
+                }
+                view = ServiceRow(.init(service, state: model.rowState(of: service)))
+                place(view, height: ServiceRow.height)
+            case .category(let category):
+                if tileIndex == 0 { addHeader(String(localized: "Categories")) }
+                view = CategoryTile(category.style)
+                placeTile(view, at: tileIndex)
+                tileIndex += 1
+            case .restartAll(let category):
+                addSeparator()
+                view = ServiceRow(.init(restartAll: model.restartAllTargets(in: category).count))
+                place(view, height: ServiceRow.height)
+            case .back:
+                guard case .category(let category) = model.screen else { continue }
+                view = BackHeader(title: category.style.fullName)
+                place(view, height: BackHeader.height)
+            }
+            view.onPoint = { [weak self] in self?.onPoint(index) }
+            view.onPress = { [weak self] in self?.onPress(choice) }
+            choiceViews.append(view)
+        }
+        setFrameSize(NSSize(width: Self.width, height: nextY + 4))
+        select(model.selection)
+    }
+
+    func select(_ index: Int?) {
+        for (position, view) in choiceViews.enumerated() { view.isSelected = position == index }
+    }
+
+    /// The keyboard stays in the search field, so VoiceOver has to be told what the arrow keys selected.
+    func announceSelection() {
+        guard let view = choiceViews.first(where: \.isSelected) else { return }
+        NSAccessibility.post(element: self, notification: .selectedChildrenChanged)
+        let text = [view.accessibilityLabel(), view.accessibilityHelp()].compactMap(\.self).joined(separator: ", ")
+        NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
+                             userInfo: [.announcement: text, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+    }
+
+    // MARK: Layout
+
+    private var contentWidth: CGFloat { Self.width - 2 * Self.inset }
+
+    private func place(_ view: NSView, height: CGFloat) {
+        view.frame = NSRect(x: Self.inset, y: nextY, width: contentWidth, height: height)
+        addSubview(view)
+        nextY += height
+    }
+
+    private func placeTile(_ view: NSView, at index: Int) {
+        let gap: CGFloat = 8, columns = CGFloat(MenuModel.tileColumns)
+        let side: CGFloat = 4
+        let width = (contentWidth - 2 * side - gap * (columns - 1)) / columns
+        let column = CGFloat(index % MenuModel.tileColumns)
+        if index > 0, column == 0 { nextY += CategoryTile.height + gap }
+        view.frame = NSRect(x: Self.inset + side + column * (width + gap), y: nextY, width: width, height: CategoryTile.height)
+        addSubview(view)
+        if index == ServiceCategory.allCases.count - 1 { nextY += CategoryTile.height }
+    }
+
+    private func addHeader(_ title: String) {
+        let label = NSTextField.menuLabel(title, size: 12, weight: .semibold, color: .secondaryLabelColor)
+        label.setAccessibilityElement(true)
+        label.frame = NSRect(x: Self.inset + 10, y: nextY + 9, width: contentWidth - 20, height: 16)
+        addSubview(label)
+        nextY += 29
+    }
+
+    private func addSeparator() {
+        let line = NSBox(frame: NSRect(x: Self.inset + 10, y: nextY + 5, width: contentWidth - 20, height: 1))
+        line.boxType = .separator
+        addSubview(line)
+        nextY += 11
+    }
+
+    private func addNoResults() {
+        let label = NSTextField.menuLabel(String(localized: "No Results"), size: 13, color: .secondaryLabelColor)
+        label.alignment = .center
+        label.setAccessibilityElement(true)
+        label.frame = NSRect(x: Self.inset, y: nextY + 24, width: contentWidth, height: 18)
+        addSubview(label)
+        nextY += 64
+    }
+}
