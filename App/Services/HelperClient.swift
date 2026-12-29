@@ -45,10 +45,13 @@ actor HelperClient: PrivilegedHelper {
         }
     }
 
-    func requestApproval() {
+    func register() {
         guard isSupportedBuild else { return }
-        // Already registered and waiting, or already allowed: there is nothing to register, only to show.
-        if [.notRegistered, .notFound].contains(daemon.status) { register() }
+        registerDaemon()
+    }
+
+    func openSettings() {
+        guard isSupportedBuild else { return }
         SMAppService.openSystemSettingsLoginItems()
     }
 
@@ -89,7 +92,7 @@ actor HelperClient: PrivilegedHelper {
         log.notice("The helper didn't answer with this build. Registering it again.")
         dropConnection()
         try? await daemon.unregister()
-        register()
+        registerDaemon()
         guard daemon.status == .enabled else { return false }
         return await handshake()
     }
@@ -108,7 +111,7 @@ actor HelperClient: PrivilegedHelper {
         return false
     }
 
-    private func register() {
+    private func registerDaemon() {
         do {
             try daemon.register()
         } catch {

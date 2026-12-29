@@ -25,11 +25,9 @@ extension StatusItemController {
         await show(await store.restart(targets), in: category)
     }
 
-    /// Registers the helper and opens System Settings. The person approves it there and chooses the service again.
+    /// The onboarding window asks. The person chooses the service again afterwards.
     private func askForApproval(_ service: Service) async {
-        guard store.helper != .unsupportedBuild else { return await alerts.showUnsupportedBuild(service) }
-        guard await alerts.askForApproval(service) else { return }
-        await store.requestHelperApproval()
+        if !onApprovalNeeded() { await alerts.showUnsupportedBuild(service) }
     }
 
     private func show(_ result: RestartResult) async {
@@ -54,6 +52,6 @@ extension StatusItemController {
     }
 
     // With overlapping restarts the icon keeps its restarting state until the last one ends.
-    private func showDone(_ text: String) { if store.restarting.isEmpty { icon.showDone(text) } }
+    func showDone(_ text: String) { if store.restarting.isEmpty { icon.showDone(text) } }
     private func showIdleIfFinished() { if store.restarting.isEmpty { icon.showIdle() } }
 }

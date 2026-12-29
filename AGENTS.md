@@ -28,7 +28,7 @@ Without the team's certificate, add `CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=` to 
 - **Never restart the Mac.** The app exists so people don't have to. Never reboot, shut down
   or log out, and never offer that as a fix. Services whose restart ends the login session
   (`WindowServer`, `loginwindow`) stay on the locked list.
-- **Menu bar only.** `LSUIElement` is true. No Dock icon, no main window.
+- **Menu bar only.** `LSUIElement` is true. No Dock icon, no main window. The one exception is the onboarding window.
 - **Native.** Standard AppKit controls, SF Symbols, system colors and fonts. Follow
   the Human Interface Guidelines.
 - **Honest results.** Never report a restart as successful without checking it.
@@ -66,6 +66,9 @@ parts (`@Environment`, `body`, style protocols) don't apply here.
 - A click that changes the screen does so after the menu is done with that click, and no row takes a click until the next
   mouse-down. Otherwise the menu shrinks under the pointer and the same click can restart a service. Test clicks with
   the pointer on the target; queued events alone don't show this.
+- The onboarding window (`App/Views/Onboarding`) explains the app and asks for the helper's approval, also later when a
+  service needs it. Keep its texts to one sentence. It looks like the welcome windows of Apple's apps: standard window,
+  `NSButton`s with the `.glass` bezel, no glass behind content. It must never stand in the way of the menu.
 - An alert is shown only through `RestartAlerts`. It waits for the menu to close, takes the keyboard, and gives the
   focus back afterwards.
 - Custom rows need their own selection, keyboard handling and accessibility role, label and

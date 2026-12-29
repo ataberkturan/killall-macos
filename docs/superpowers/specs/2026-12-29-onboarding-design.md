@@ -1,7 +1,8 @@
 # Onboarding design
 
-Date: December 29, 2026. Status: draft written at the owner's request. Nothing is built. The owner will build it in
-a separate session.
+Date: December 29, 2026. Status: built. The texts, the layout and some decisions changed afterwards:
+[the plan](../plans/2026-12-29-onboarding.md) wins where they differ. What was tried is in
+[COMPATIBILITY.md](../../COMPATIBILITY.md).
 
 ## Why
 

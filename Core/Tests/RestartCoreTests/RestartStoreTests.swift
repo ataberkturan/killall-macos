@@ -117,6 +117,23 @@ struct RestartStoreTests {
         #expect(try store.rowState(of: service("Dock")) == .ready)
     }
 
+    /// Whoever awaited `refresh()` acts on the store right after it, so its own answer has to be there even when another
+    /// look has started in the meantime. The onboarding once said the helper couldn't be added because of this.
+    @Test func aScanIsNotDroppedBecauseANewerOneIsStillRunning() async throws {
+        let answers = Answers([["Dock": .ready], ["Dock": .notRunning]], holding: 2)
+        let store = RestartStore(catalog: catalog, service: SequenceService(answers: answers), loginItem: StubLoginItem())
+        async let first: Void = store.refresh()
+        await answers.waitUntilAsked(1)
+        async let second: Void = store.refresh()
+        await answers.waitUntilAsked(2)
+        await answers.release(1)
+        await first
+        #expect(try store.rowState(of: service("Dock")) == .ready)
+        await answers.release(2)
+        await second
+        #expect(try store.rowState(of: service("Dock")) == .notRunning)
+    }
+
     @Test func availabilityIsReadAgainAfterARestart() async throws {
         let counter = Counter()
         let ready = Dictionary(uniqueKeysWithValues: catalog.services.map { ($0.id, Availability.ready) })
@@ -147,6 +164,34 @@ struct RestartStoreTests {
         let store = RestartStore(catalog: catalog, service: StubService(states: [:]), loginItem: StubLoginItem(error: Refused()))
         await #expect(throws: Refused.self) { try await store.setOpensAtLogin(true) }
         #expect(!store.opensAtLogin)
+    }
+
+    @Test(arguments: [false, true])
+    func openAtLoginThatNeedsApprovalIsOffAndSaysWhy(macOSReportsAnError: Bool) async {
+        let item = StubLoginItem(error: macOSReportsAnError ? Refused() : nil, blocked: true)
+        let store = RestartStore(catalog: catalog, service: StubService(states: [:]), loginItem: item)
+        await #expect(throws: LoginItemError.requiresApproval) { try await store.setOpensAtLogin(true) }
+        #expect(!store.opensAtLogin)
+        #expect(store.loginItem == .requiresApproval)
+    }
+
+    // MARK: - Helper status
+    @Test func helperStatusIsReadWithoutAScan() async {
+        let scans = Counter()
+        let store = RestartStore(catalog: catalog, service: StubService(states: [:], helper: .notRegistered, onScan: { await scans.add() }),
+                                 loginItem: StubLoginItem())
+        await store.refreshHelperStatus()
+        #expect(await scans.value == 0)
+    }
+
+    /// Which rows can be restarted depends on it.
+    @Test func aChangedHelperStatusScansAgain() async {
+        let scans = Counter()
+        let store = RestartStore(catalog: catalog, service: StubService(states: [:], helper: .enabled, onScan: { await scans.add() }),
+                                 loginItem: StubLoginItem())
+        await store.refreshHelperStatus()
+        #expect(store.helper == .enabled)
+        #expect(await scans.value == 1)
     }
 
     // MARK: - Confirmation
@@ -180,6 +225,7 @@ private struct StubService: RestartService {
     }
     func search(_ query: String) -> [Service] { [] }
     func restart(_ service: Service) async -> RestartOutcome { await onRestart(service) }
+    func helperStatus() async -> HelperStatus { helper }
     func requestHelperApproval() async { await onApproval() }
 }
 
@@ -187,9 +233,16 @@ private actor StubLoginItem: LoginItemService {
     var isOn = false
     var error: (any Error)?
 
-    init(error: (any Error)? = nil) { self.error = error }
+    /// Turned off in System Settings.
+    let isBlocked: Bool
 
-    func isEnabled() -> Bool { isOn }
+    init(error: (any Error)? = nil, blocked: Bool = false) {
+        self.error = error
+        isBlocked = blocked
+    }
+
+    func status() -> LoginItemStatus { isBlocked ? .requiresApproval : isOn ? .enabled : .disabled }
+    func openSettings() {}
     func setEnabled(_ isEnabled: Bool) throws {
         if let error { throw error }
         isOn = isEnabled
@@ -219,30 +272,39 @@ private actor Counter {
     func add() { value += 1 }
 }
 
-/// Answers each scan with the next entry. The first scan waits until it is released.
+/// Answers each scan with the next entry. The first `holding` scans wait until they are released, by number from 1.
 private actor Answers {
-    private var answers: [[String: Availability]]
+    private let answers: [[String: Availability]]
+    private let holding: Int
     private var asked = 0
-    private var held: CheckedContinuation<Void, Never>?
-    private var askedWaiter: CheckedContinuation<Void, Never>?
+    private var held: [Int: CheckedContinuation<Void, Never>] = [:]
+    private var askedWaiter: (count: Int, continuation: CheckedContinuation<Void, Never>)?
 
-    init(_ answers: [[String: Availability]]) { self.answers = answers }
+    init(_ answers: [[String: Availability]], holding: Int = 1) {
+        self.answers = answers
+        self.holding = holding
+    }
 
     func next() async -> [String: Availability] {
-        let answer = answers[asked]
         asked += 1
-        if asked == 1 {
-            askedWaiter?.resume()
-            await withCheckedContinuation { held = $0 }
+        let number = asked
+        if number <= holding {
+            await withCheckedContinuation { continuation in
+                held[number] = continuation
+                if let waiter = askedWaiter, waiter.count <= asked {
+                    askedWaiter = nil
+                    waiter.continuation.resume()
+                }
+            }
         }
-        return answer
+        return answers[number - 1]
     }
 
-    func waitUntilAsked() async {
-        if asked == 0 { await withCheckedContinuation { askedWaiter = $0 } }
+    func waitUntilAsked(_ count: Int = 1) async {
+        if asked < count { await withCheckedContinuation { askedWaiter = (count, $0) } }
     }
 
-    func release() { held?.resume() }
+    func release(_ number: Int = 1) { held.removeValue(forKey: number)?.resume() }
 }
 
 private struct SequenceService: RestartService {
@@ -250,5 +312,6 @@ private struct SequenceService: RestartService {
     func scan() async -> ServiceSnapshot { ServiceSnapshot(availability: await answers.next(), helper: .enabled) }
     func search(_ query: String) -> [Service] { [] }
     func restart(_ service: Service) async -> RestartOutcome { .restarted }
+    func helperStatus() async -> HelperStatus { .enabled }
     func requestHelperApproval() async {}
 }

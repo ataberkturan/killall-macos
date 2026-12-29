@@ -11,18 +11,21 @@ public final class RestartStore {
     /// As of the last scan, by service id.
     public private(set) var availability: [String: Availability] = [:]
     public private(set) var helper: HelperStatus = .notRegistered
-    public private(set) var opensAtLogin = false
+    public private(set) var loginItem = LoginItemStatus.disabled
+    public var opensAtLogin: Bool { loginItem == .enabled }
     private var confirmed: Set<String> = []
     private var scans = 0
+    /// The number of the scan the state above comes from.
+    private var shownScan = 0
     private let catalog: Catalog
     private let service: any RestartService
-    private let loginItem: any LoginItemService
+    private let loginItemService: any LoginItemService
 
     // MARK: - Initialization
     public init(catalog: Catalog, service: any RestartService, loginItem: any LoginItemService) {
         self.catalog = catalog
         self.service = service
-        self.loginItem = loginItem
+        loginItemService = loginItem
     }
 
     // MARK: - Methods
@@ -31,14 +34,15 @@ public final class RestartStore {
         scans += 1
         let scan = scans
         async let snapshot = service.scan()
-        async let login = loginItem.isEnabled()
+        async let login = loginItemService.status()
         let (newSnapshot, newLogin) = await (snapshot, login)
-        // A scan that started later has already answered, or will.
-        guard scan == scans else { return }
+        // Only an older answer is dropped. One that is merely about to be replaced counts: the caller reads the store next.
+        guard scan > shownScan else { return }
+        shownScan = scan
         // Assigning an equal value would still redraw the open menu.
         if availability != newSnapshot.availability { availability = newSnapshot.availability }
         if helper != newSnapshot.helper { helper = newSnapshot.helper }
-        if opensAtLogin != newLogin { opensAtLogin = newLogin }
+        if loginItem != newLogin { loginItem = newLogin }
     }
 
     public func rowState(of service: Service) -> RowState {
@@ -79,18 +83,29 @@ public final class RestartStore {
         return results
     }
 
+    /// Asks only for the helper's status, cheap enough to do every second. The Mac is looked at again when it changed,
+    /// because which services can be restarted depends on it.
+    public func refreshHelperStatus() async {
+        if await service.helperStatus() != helper { await refresh() }
+    }
+
     public func requestHelperApproval() async {
         await service.requestHelperApproval()
         await refresh()
     }
 
+    /// Throws `LoginItemError.requiresApproval` when it is turned off in System Settings, whatever error macOS gave.
     public func setOpensAtLogin(_ isEnabled: Bool) async throws {
+        var failure: (any Error)?
         do {
-            try await loginItem.setEnabled(isEnabled)
+            try await loginItemService.setEnabled(isEnabled)
         } catch {
-            await refresh()
-            throw error
+            failure = error
         }
         await refresh()
+        if isEnabled, loginItem == .requiresApproval { throw LoginItemError.requiresApproval }
+        if let failure { throw failure }
     }
+
+    public func openLoginItemSettings() async { await loginItemService.openSettings() }
 }

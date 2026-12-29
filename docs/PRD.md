@@ -26,7 +26,7 @@ but doesn't want to memorize process names.
 - One short line under every service that says what restarting it helps with.
 - Clear names grouped by category: "Audio", with `coreaudiod` next to it.
 - An AppKit interface that looks like Apple's own menus and fully supports Liquid Glass.
-- Menu bar only. No Dock icon and no main window.
+- Menu bar only. No Dock icon and no main window, except the onboarding window on first launch.
 - Use unofficial methods where they are needed.
 
 ## Non-goals
@@ -92,6 +92,18 @@ Prototype screenshots (dark mode, approved design):
 - Results never use system notifications, because Notification Center may be the service
   being restarted.
 - The app's language is English. Strings stay localizable so languages can be added later.
+
+### Onboarding
+
+A small window on first launch, in the style of Apple's welcome windows. The menu works the whole time, and closing the
+window counts as finishing.
+
+1. **Welcome:** what the app does. A restart "often helps"; nothing promises more.
+2. **Describe the Problem:** where the app is and that people can type what's wrong.
+3. **Allow System Services:** why an administrator's approval is needed, three steps and whether it has worked.
+4. **Ready:** the state of the approval, and Open at Login.
+
+The approval page opens again when someone chooses a system service without the approval.
 
 ### Liquid Glass
 
@@ -186,8 +198,9 @@ is shown as "Starts When Needed".
 
 **Permissions.** Services such as Notification Center and Dock belong to the user, so they
 don't need `sudo`. For root services the app includes a helper daemon (`SMAppService`), which
-an administrator approves once in System Settings. The app asks the first time someone
-restarts a root service.
+an administrator approves once in System Settings. The app asks during onboarding, and again when someone
+chooses a root service without the approval. That approval is the only permission the app needs. Open at Login is
+optional. Accessibility, Full Disk Access, Automation and Notifications are not used, so they are not requested.
 
 **Helper security.** The helper accepts only the launchd label of a system service, never a PID, path or
 command. It stops only the root services in the catalog, a list compiled into it, looks the label up in

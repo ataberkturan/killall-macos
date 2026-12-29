@@ -25,6 +25,26 @@ mouse and keyboard.
 | Return and Esc in an alert, with another app in front | 27.0.1 (26A434) | December 29, 2026. Both close it, and the other app is in front again. |
 | Clicking the menu bar icon while an alert is open | 27.0.1 (26A434) | December 29, 2026. The menu stays shut and the alert comes forward. |
 
+## Onboarding
+
+Run in the real window and menu controller with a stand-in backend (no real helper, nothing restarted) and queued
+`NSEvent`s, on an ad hoc build.
+
+| Check | macOS | Result |
+|---|---|---|
+| All pages with Return and with clicks, Back, waiting, Ready, Done | 27.0.1 (26A434) | December 29, 2026. Works. Finished onboarding doesn't open again. |
+| Approval arrives while another app is in front | 27.0.1 (26A434) | December 29, 2026. The page changes to Ready and the app doesn't take the focus. |
+| The app quits on the approval page | 27.0.1 (26A434) | December 29, 2026. The next launch opens the approval page. |
+| A service that needs the helper is chosen | 27.0.1 (26A434) | December 29, 2026. The approval page opens in front. |
+| Esc and ⌘W | 27.0.1 (26A434) | December 29, 2026. Both close the window, and the other app is in front again. |
+| Held Return and a triple click on Continue | 27.0.1 (26A434) | December 29, 2026. Each moves on one page only and nothing is requested. |
+| Tab order | 27.0.1 (26A434) | December 29, 2026. Read from the key view loop: every button and the checkbox is in it. Not yet tried with a real keyboard. |
+| Ad hoc build | 27.0.1 (26A434) | December 29, 2026. The approval page is skipped and Ready says this copy can't restart system services. |
+| Light and dark mode | 27.0.1 (26A434) | December 29, 2026. Looked at in screenshots. |
+
+Still to be tried: the real approval in System Settings, an approval macOS remembered, turning the switch off, Open at
+Login, VoiceOver, Tab with a real keyboard, Reduce Motion, Reduce Transparency, Increase Contrast, and macOS 26.
+
 ## Helper
 
 Run with a Debug build signed with Apple Development, not notarized. A Release build with Developer ID is still to be tried.
