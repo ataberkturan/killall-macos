@@ -63,6 +63,9 @@ parts (`@Environment`, `body`, style protocols) don't apply here.
   the field's delegate directly skips the menu and hides bugs.
 - `MenuApplication` passes clicks along too, so that the second click of a double click never reaches the screen
   the first one opened.
+- A click that changes the screen does so after the menu is done with that click, and no row takes a click until the next
+  mouse-down. Otherwise the menu shrinks under the pointer and the same click can restart a service. Test clicks with
+  the pointer on the target; queued events alone don't show this.
 - An alert is shown only through `RestartAlerts`. It waits for the menu to close, takes the keyboard, and gives the
   focus back afterwards.
 - Custom rows need their own selection, keyboard handling and accessibility role, label and
