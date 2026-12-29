@@ -8,6 +8,7 @@ final class MenuContentView: NSView {
     private static let inset: CGFloat = 8
 
     var onPoint: (Int) -> Void = { _ in }
+    var onClick: (MenuChoice) -> Void = { _ in }
     var onPress: (MenuChoice) -> Void = { _ in }
 
     private var choiceViews: [ChoiceView] = []
@@ -62,6 +63,7 @@ final class MenuContentView: NSView {
                 place(view, height: BackHeader.height)
             }
             view.onPoint = { [weak self] in self?.onPoint(index) }
+            view.onClick = { [weak self] in self?.onClick(choice) }
             view.onPress = { [weak self] in self?.onPress(choice) }
             choiceViews.append(view)
         }

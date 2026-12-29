@@ -15,6 +15,7 @@ final class StatusItemController: NSObject {
     /// True while the menu's own Down key carries the highlight past the content. See `goDown`.
     var isGoingToStandardItems = false
     /// True from a click that changes the screen until the next click that isn't part of the same double click.
+    /// Until then no click reaches the new screen.
     private var isIgnoringRepeatedClicks = false
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let openAtLogin = NSMenuItem()
@@ -28,6 +29,7 @@ final class StatusItemController: NSObject {
 
         searchRow.field.delegate = self
         content.onPoint = { [weak self] in self?.select($0) }
+        content.onClick = { [weak self] in self?.click($0) }
         content.onPress = { [weak self] in self?.activate($0) }
         buildMenu()
         statusItem.menu = menu
@@ -47,12 +49,10 @@ final class StatusItemController: NSObject {
         guard store.isEnabled(choice) else { return }
         switch choice {
         case .category(let category):
-            isIgnoringRepeatedClicks = true
             menuState.open(category)
             showContent()
             content.announceSelection(after: category.style.fullName)
         case .back:
-            isIgnoringRepeatedClicks = true
             menuState.goBack()
             showContent()
             announceHome()
@@ -60,6 +60,21 @@ final class StatusItemController: NSObject {
             closeMenu { await $0.choose(service) }
         case .restartAll(let category):
             closeMenu { await $0.restartAll(in: category) }
+        }
+    }
+
+    /// The menu isn't done with a click when the view gets it. If the screen changed right away, the menu would shrink under
+    /// the pointer and the same click could reach a row of the new screen, or close the menu. So the screen changes after it.
+    private func click(_ choice: MenuChoice) {
+        guard !isIgnoringRepeatedClicks else { return }
+        switch choice {
+        case .category, .back:
+            isIgnoringRepeatedClicks = true
+            RunLoop.main.perform(inModes: [.common]) { [weak self] in
+                MainActor.assumeIsolated { self?.activate(choice) }
+            }
+        case .service, .restartAll:
+            activate(choice)
         }
     }
 

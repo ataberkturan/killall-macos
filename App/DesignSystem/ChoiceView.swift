@@ -9,6 +9,9 @@ class ChoiceView: NSView {
     var isSelected = false { didSet { if isSelected != oldValue { selectionChanged() } } }
     let isChoiceEnabled: Bool
     var onPoint: () -> Void = {}
+    /// The mouse clicked it.
+    var onClick: () -> Void = {}
+    /// VoiceOver or another assistive app pressed it.
     var onPress: () -> Void = {}
     var fillColor: NSColor? { nil }
     /// Outlines the selection where the fill alone is too faint to see.
@@ -62,7 +65,7 @@ class ChoiceView: NSView {
     override func mouseMoved(with event: NSEvent) { if !isSelected { onPoint() } }
     override func mouseDown(with event: NSEvent) {}
     override func mouseUp(with event: NSEvent) {
-        if isChoiceEnabled, bounds.contains(convert(event.locationInWindow, from: nil)) { onPress() }
+        if isChoiceEnabled, bounds.contains(convert(event.locationInWindow, from: nil)) { onClick() }
     }
 
     override func accessibilityPerformPress() -> Bool {
