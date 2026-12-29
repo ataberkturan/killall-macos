@@ -50,6 +50,13 @@ struct CatalogTests {
         }
     }
 
+    /// The helper compiles its list in and can't read the catalog. `Scripts/make-catalog.py` writes both.
+    @Test func helperAllowsExactlyTheCatalogsSystemJobs() {
+        let system = catalog.services.flatMap(\.jobs).filter { $0.domain == .system }.map(\.label)
+        #expect(AllowedSystemJobs.labels == Set(system))
+        #expect(system.count == 28)
+    }
+
     @Test func favoritesExist() {
         #expect(Catalog.favorites.compactMap(catalog.service(id:)).count == 4)
     }

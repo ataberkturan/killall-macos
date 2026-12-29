@@ -101,7 +101,7 @@ public final class SystemRestartService: RestartService {
         case .system:
             refusal = switch await helper.stop(label: definition.job.label) {
             case .stopped?, .notRunning?: nil
-            case .denied?, .locked?, .unknownService?, .invalidRequest?: .permissionDenied
+            case .denied?, .locked?, .unknownService?, .invalidRequest?, .notAllowed?: .permissionDenied
             case .didNotStop?, .busy?: .didNotStop
             case nil: .helperUnavailable
             }

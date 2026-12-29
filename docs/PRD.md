@@ -121,7 +121,9 @@ there are two layers:
 1. **Curated catalog:** the services below, each with a clear name, category, risk level,
    description and problem list. The texts are in [SERVICES.md](SERVICES.md).
 2. **Other Services:** running Apple services that are not in the catalog. They are found
-   automatically, listed by process name, and always ask for confirmation.
+   automatically, listed by process name, and always ask for confirmation. Only the person's own
+   services can be restarted from here. A root service outside the catalog is shown as locked: the
+   helper stops nothing the catalog doesn't name.
 
 *User* services run as the person and restart without approval. *Root* services are launch daemons.
 They run as root or as a system account such as `_coreaudiod`, and need the helper. `cfprefsd` and
@@ -188,7 +190,9 @@ an administrator approves once in System Settings. The app asks the first time s
 restarts a root service.
 
 **Helper security.** The helper accepts only the launchd label of a system service, never a PID, path or
-command. It looks the label up in Apple's own property lists and refuses locked services. It accepts connections only from the app we signed.
+command. It stops only the root services in the catalog, a list compiled into it, looks the label up in
+Apple's own property lists and refuses locked services. It accepts connections only from the app we signed.
+How to report a problem is in [SECURITY.md](../SECURITY.md).
 
 **Minimum version:** macOS 26, the first version with Liquid Glass.
 

@@ -8,6 +8,8 @@ public actor HelperRequestHandler {
     static let maximumRequestsInFlight = 4
 
     private let stopper: ServiceStopper
+    /// The labels it agrees to look up at all. Everything else Apple ships is refused, whatever it is.
+    private let allowed: Set<String>
     private let makeIndex: @Sendable () -> LaunchdJobIndex
     private var index: LaunchdJobIndex?
     /// Programs, not labels: two labels with one executable name the same processes.
@@ -16,15 +18,17 @@ public actor HelperRequestHandler {
     public var isIdle: Bool { inFlight.isEmpty }
 
     // MARK: - Initialization
-    public init(stopper: ServiceStopper,
+    public init(stopper: ServiceStopper, allowed: Set<String> = AllowedSystemJobs.labels,
                 index: @escaping @Sendable () -> LaunchdJobIndex = { LaunchdJobIndex(domains: [.system]) }) {
         self.stopper = stopper
+        self.allowed = allowed
         makeIndex = index
     }
 
     // MARK: - Methods
     public func stop(label: String) async -> HelperReply {
         guard LaunchdJobIndex.isValidLabel(label) else { return .invalidRequest }
+        guard allowed.contains(label) else { return .notAllowed }
         // Read once: the directories can't change while the system is running.
         let index = index ?? makeIndex()
         self.index = index

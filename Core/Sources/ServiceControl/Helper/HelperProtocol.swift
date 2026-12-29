@@ -5,7 +5,7 @@ import Foundation
     /// Replies with the helper's build. A helper that hears a different build from the app exits after its
     /// work is done, so that launchd starts the one in the current app bundle.
     func handshake(build: String, reply: @escaping @Sendable (String) -> Void)
-    /// Stops the processes of one of macOS's own system launchd jobs. Replies with a `HelperReply` raw value.
+    /// Stops the processes of one of the system launchd jobs in `AllowedSystemJobs`. Replies with a `HelperReply` raw value.
     func stopService(label: String, reply: @escaping @Sendable (Int) -> Void)
 }
 
@@ -19,4 +19,6 @@ public enum HelperReply: Int, Equatable, Sendable {
     case invalidRequest
     /// The same executable is already being stopped, or too many requests are in flight.
     case busy
+    /// A well-formed label that is not in `AllowedSystemJobs`.
+    case notAllowed
 }

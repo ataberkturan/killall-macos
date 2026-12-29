@@ -37,7 +37,9 @@ final class HelperService: NSObject, HelperProtocol, NSXPCListenerDelegate, Send
         idle.begin()
         Task { [log] in
             let result = await handler.stop(label: label)
-            log.notice("stop \(label, privacy: .public): \(String(describing: result), privacy: .public)")
+            // Only a label the handler looked up is written out. Anything else is the client's text, of any length.
+            let name = [.invalidRequest, .notAllowed].contains(result) ? "a refused label" : label
+            log.notice("stop \(name, privacy: .public): \(String(describing: result), privacy: .public)")
             reply(result.rawValue)
             idle.end()
         }
