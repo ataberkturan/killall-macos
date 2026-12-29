@@ -8,7 +8,7 @@ Needs macOS 26 or later.
 ```bash
 swift test --package-path Core
 xcodebuild -project KillallMac.xcodeproj -scheme KillallMac -derivedDataPath build build
-open build/Build/Products/Debug/KillallMac.app
+open build/Build/Products/Debug/KillAll.app
 ```
 
 Your own services restart right away. System services, such as Audio and Bluetooth, need a signed build and a
