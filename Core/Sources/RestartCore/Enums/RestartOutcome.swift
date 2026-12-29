@@ -6,4 +6,8 @@ public enum RestartOutcome: Equatable, Sendable {
     case failed(RestartFailure)
 }
 
-public enum RestartFailure: Error, Equatable, Sendable { case permissionDenied, didNotStop, didNotReturn }
+public enum RestartFailure: Error, Equatable, Sendable {
+    case permissionDenied, didNotStop, didNotReturn
+    /// The helper that stops system services didn't answer, and the service is still running.
+    case helperUnavailable
+}

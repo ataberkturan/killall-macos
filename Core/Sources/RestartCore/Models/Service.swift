@@ -1,3 +1,5 @@
+import ServiceControl
+
 public struct Service: Codable, Hashable, Identifiable, Sendable {
     // MARK: - Properties
     /// The process name, for example "coreaudiod".
@@ -11,10 +13,12 @@ public struct Service: Codable, Hashable, Identifiable, Sendable {
     public let risk: RiskLevel
     /// What a restart interrupts. Present exactly when `risk` is `.disruptive`.
     public let interruption: String?
+    /// The launchd jobs that run this process. A restart stops every running one.
+    public let jobs: [LaunchdJob]
 
     // MARK: - Methods
     /// A service found on this Mac that the catalog doesn't describe. It is known only by its process name.
-    public static func other(id: String, risk: RiskLevel) -> Service {
-        Service(id: id, name: id, summary: "", problems: [], category: nil, risk: risk, interruption: nil)
+    public static func other(id: String, risk: RiskLevel, jobs: [LaunchdJob] = []) -> Service {
+        Service(id: id, name: id, summary: "", problems: [], category: nil, risk: risk, interruption: nil, jobs: jobs)
     }
 }

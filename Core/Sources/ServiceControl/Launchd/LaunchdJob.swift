@@ -1,0 +1,34 @@
+import Foundation
+
+/// Where launchd runs a job: once per logged-in user, or once for the whole Mac.
+public enum JobDomain: String, Codable, Hashable, Sendable { case user, system }
+
+/// Names a launchd job of macOS. This is the only thing the app ever sends the helper: the label of a `system` job.
+public struct LaunchdJob: Codable, Hashable, Sendable {
+    public let label: String
+    public let domain: JobDomain
+
+    public init(label: String, domain: JobDomain) {
+        self.label = label
+        self.domain = domain
+    }
+}
+
+/// Whether launchd starts a job again by itself after it exits.
+public enum Relaunch: Equatable, Sendable { case always, onDemand }
+
+/// What this Mac's launchd property list says about a job.
+public struct JobDefinition: Equatable, Sendable {
+    public let job: LaunchdJob
+    /// Full path of the executable, symlinks resolved, so that it equals what the kernel reports for a process.
+    public let program: String
+    public let relaunch: Relaunch
+
+    public var processName: String { (program as NSString).lastPathComponent }
+
+    public init(job: LaunchdJob, program: String, relaunch: Relaunch) {
+        self.job = job
+        self.program = program
+        self.relaunch = relaunch
+    }
+}

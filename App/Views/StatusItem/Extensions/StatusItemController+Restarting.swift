@@ -4,52 +4,52 @@ import RestartCore
 /// Asks, starts a restart in the store and shows how it went. The rules themselves are in `RestartStore`.
 extension StatusItemController {
     // MARK: - Methods
-    func choose(_ service: Service) {
-        if store.rowState(of: service) == .needsHelper { return askForApproval(service) }
+    func choose(_ service: Service) async {
+        if store.rowState(of: service) == .needsHelper { return await askForApproval(service) }
         if store.needsConfirmation(service) {
-            guard RestartAlerts.confirm(service) else { return }
+            guard await RestartAlerts.confirm(service) else { return }
             store.confirm(service)
         }
-        Task {
-            icon.showRestarting(String(localized: "Restarting \(service.name)"))
-            // No result means the service stopped being ready while the alert was open.
-            if let result = await store.restart([service]).first { show(result) } else { showIdleIfFinished() }
-        }
+        icon.showRestarting(String(localized: "Restarting \(service.name)"))
+        // No result means the service stopped being ready while the alert was open.
+        if let result = await store.restart([service]).first { await show(result) } else { showIdleIfFinished() }
     }
 
-    func restartAll(in category: ServiceCategory) {
+    func restartAll(in category: ServiceCategory) async {
         let targets = store.restartAllTargets(in: category)
-        guard targets.count > 1 else { return targets.forEach(choose) }
-        Task {
-            icon.showRestarting(String(localized: "Restarting \(targets.count) Services"))
-            show(await store.restart(targets), in: category)
+        guard targets.count > 1 else {
+            if let target = targets.first { await choose(target) }
+            return
         }
+        icon.showRestarting(String(localized: "Restarting \(targets.count) Services"))
+        await show(await store.restart(targets), in: category)
     }
 
-    private func askForApproval(_ service: Service) {
-        guard RestartAlerts.askForApproval(service),
-              let settings = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension") else { return }
-        NSWorkspace.shared.open(settings)
+    /// Registers the helper and opens System Settings. The person approves it there and chooses the service again.
+    private func askForApproval(_ service: Service) async {
+        guard store.helper != .unsupportedBuild else { return await RestartAlerts.showUnsupportedBuild(service) }
+        guard await RestartAlerts.askForApproval(service) else { return }
+        await store.requestHelperApproval()
     }
 
-    private func show(_ result: RestartResult) {
+    private func show(_ result: RestartResult) async {
         switch result.outcome {
         case .restarted: showDone(String(localized: "\(result.service.name) Restarted"))
         case .startsWhenNeeded: showDone(String(localized: "\(result.service.name) Starts When Needed"))
         case .failed(let failure):
             showIdleIfFinished()
-            RestartAlerts.showFailure(result.service, failure)
+            await RestartAlerts.showFailure(result.service, failure)
         }
     }
 
-    private func show(_ results: [RestartResult], in category: ServiceCategory) {
+    private func show(_ results: [RestartResult], in category: ServiceCategory) async {
         let failed = results.filter { $0.failure != nil }
         switch failed.count {
         case 0: showDone(String(localized: "\(results.count) Services Restarted"))
-        case 1: failed.forEach(show)
+        case 1: await show(failed[0])
         default:
             showIdleIfFinished()
-            RestartAlerts.showFailures(failed.map(\.service), restarted: results.count - failed.count, in: category)
+            await RestartAlerts.showFailures(failed.map(\.service), restarted: results.count - failed.count, in: category)
         }
     }
 

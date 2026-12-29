@@ -10,7 +10,13 @@
    "launchpad"
   ],
   "category": "interface",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.Dock.agent",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "Finder",
@@ -23,6 +29,12 @@
   ],
   "category": "interface",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.Finder",
+    "domain": "user"
+   }
+  ],
   "interruption": "Finder windows will close and file copies in progress will stop."
  },
  {
@@ -34,7 +46,13 @@
    "menu bar frozen"
   ],
   "category": "interface",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.SystemUIServer.agent",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "ControlCenter",
@@ -46,7 +64,13 @@
    "clock frozen"
   ],
   "category": "interface",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.controlcenter",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "MenuBarAgent",
@@ -57,7 +81,13 @@
    "menu bar not responding"
   ],
   "category": "interface",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.MenuBarAgent",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "WindowManager",
@@ -69,7 +99,13 @@
    "windows won't snap"
   ],
   "category": "interface",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.WindowManager.agent",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "WallpaperAgent",
@@ -81,7 +117,13 @@
    "high memory wallpaper"
   ],
   "category": "interface",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.wallpaper.agent",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "NotificationCenter",
@@ -93,7 +135,13 @@
    "notification center crashed"
   ],
   "category": "notifications",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.notificationcenterui.agent",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "usernoted",
@@ -104,7 +152,13 @@
    "no alerts"
   ],
   "category": "notifications",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.usernoted",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "usernotificationsd",
@@ -115,7 +169,13 @@
    "alerts not showing"
   ],
   "category": "notifications",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.usernotificationsd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "donotdisturbd",
@@ -126,7 +186,13 @@
    "focus not syncing"
   ],
   "category": "notifications",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.donotdisturbd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "chronod",
@@ -138,7 +204,13 @@
    "widget not refreshing"
   ],
   "category": "notifications",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.chronod",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "liveactivitiesd",
@@ -149,7 +221,13 @@
    "live activity missing"
   ],
   "category": "notifications",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.liveactivitiesd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "coreaudiod",
@@ -163,6 +241,12 @@
   ],
   "category": "audio",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.audio.coreaudiod",
+    "domain": "system"
+   }
+  ],
   "interruption": "Sound will stop for a moment."
  },
  {
@@ -176,6 +260,12 @@
   ],
   "category": "audio",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.audiomxd",
+    "domain": "system"
+   }
+  ],
   "interruption": "Sound will stop for a moment."
  },
  {
@@ -187,7 +277,13 @@
    "beep not playing"
   ],
   "category": "audio",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.audio.systemsoundserverd",
+    "domain": "system"
+   }
+  ]
  },
  {
   "id": "mediaremoted",
@@ -199,7 +295,13 @@
    "play button"
   ],
   "category": "audio",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.mediaremoted",
+    "domain": "system"
+   }
+  ]
  },
  {
   "id": "mediaremoteagent",
@@ -210,7 +312,13 @@
    "now playing frozen"
   ],
   "category": "audio",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.mediaremoteagent",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "bluetoothd",
@@ -224,6 +332,12 @@
   ],
   "category": "bluetooth",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.bluetoothd",
+    "domain": "system"
+   }
+  ],
   "interruption": "Bluetooth devices will disconnect for a moment."
  },
  {
@@ -235,7 +349,13 @@
    "bluetooth device not showing"
   ],
   "category": "bluetooth",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.bluetoothuserd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "BTLEServer",
@@ -246,7 +366,13 @@
    "accessory battery missing"
   ],
   "category": "bluetooth",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.BTServer.le",
+    "domain": "system"
+   }
+  ]
  },
  {
   "id": "AMPDeviceDiscoveryAgent",
@@ -258,7 +384,13 @@
    "can't sync iphone"
   ],
   "category": "bluetooth",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.AMPDeviceDiscoveryAgent",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "usbmuxd",
@@ -270,7 +402,13 @@
    "xcode can't see iphone"
   ],
   "category": "bluetooth",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.usbmuxd",
+    "domain": "system"
+   }
+  ]
  },
  {
   "id": "airportd",
@@ -283,6 +421,12 @@
   ],
   "category": "network",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.airportd",
+    "domain": "system"
+   }
+  ],
   "interruption": "Wi-Fi will disconnect for a moment."
  },
  {
@@ -294,7 +438,13 @@
    "join network not showing"
   ],
   "category": "network",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.wifi.WiFiAgent",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "mDNSResponder",
@@ -307,7 +457,13 @@
    "internet connected but no pages"
   ],
   "category": "network",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.mDNSResponder.reloaded",
+    "domain": "system"
+   }
+  ]
  },
  {
   "id": "mDNSResponderHelper",
@@ -317,7 +473,13 @@
    "dns not working"
   ],
   "category": "network",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.mDNSResponderHelper.reloaded",
+    "domain": "system"
+   }
+  ]
  },
  {
   "id": "symptomsd",
@@ -328,7 +490,13 @@
    "no internet warning"
   ],
   "category": "network",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.symptomsd",
+    "domain": "system"
+   }
+  ]
  },
  {
   "id": "nesessionmanager",
@@ -340,6 +508,12 @@
   ],
   "category": "network",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.nesessionmanager",
+    "domain": "system"
+   }
+  ],
   "interruption": "VPN connections will disconnect."
  },
  {
@@ -351,7 +525,13 @@
    "slow browsing"
   ],
   "category": "network",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.networkserviceproxy",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "nsurlsessiond",
@@ -362,7 +542,13 @@
    "high network use"
   ],
   "category": "network",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.nsurlsessiond",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "sharingd",
@@ -375,6 +561,12 @@
   ],
   "category": "airdrop",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.sharingd",
+    "domain": "user"
+   }
+  ],
   "interruption": "AirDrop transfers in progress will stop."
  },
  {
@@ -386,7 +578,13 @@
    "sidecar not connecting"
   ],
   "category": "airdrop",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.rapportd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "useractivityd",
@@ -397,7 +595,13 @@
    "handoff not showing"
   ],
   "category": "airdrop",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.coreservices.useractivityd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "ContinuityCaptureAgent",
@@ -409,6 +613,12 @@
   ],
   "category": "airdrop",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.cmio.ContinuityCaptureAgent",
+    "domain": "user"
+   }
+  ],
   "interruption": "Apps using the camera will lose video for a moment."
  },
  {
@@ -422,6 +632,12 @@
   ],
   "category": "airdrop",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.AirPlayXPCHelper",
+    "domain": "system"
+   }
+  ],
   "interruption": "AirPlay will disconnect."
  },
  {
@@ -432,7 +648,13 @@
    "airplay code not showing"
   ],
   "category": "airdrop",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.AirPlayUIAgent",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "wifip2pd",
@@ -445,6 +667,12 @@
   ],
   "category": "airdrop",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.wifip2pd",
+    "domain": "system"
+   }
+  ],
   "interruption": "AirDrop transfers in progress will stop."
  },
  {
@@ -458,6 +686,12 @@
   ],
   "category": "camera",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.appleh13camerad",
+    "domain": "system"
+   }
+  ],
   "interruption": "Apps using the camera will lose video for a moment."
  },
  {
@@ -470,6 +704,12 @@
   ],
   "category": "camera",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.cameracaptured",
+    "domain": "system"
+   }
+  ],
   "interruption": "Apps using the camera will lose video for a moment."
  },
  {
@@ -482,7 +722,13 @@
    "true tone"
   ],
   "category": "camera",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.corebrightnessd",
+    "domain": "system"
+   }
+  ]
  },
  {
   "id": "replayd",
@@ -495,6 +741,12 @@
   ],
   "category": "camera",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.replayd",
+    "domain": "user"
+   }
+  ],
   "interruption": "Screen recording and sharing in progress will stop."
  },
  {
@@ -506,7 +758,13 @@
    "screenshot toolbar stuck"
   ],
   "category": "camera",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.screencaptureui.agent",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "Spotlight",
@@ -518,7 +776,13 @@
    "command space"
   ],
   "category": "spotlight",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.Spotlight",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "mds",
@@ -530,7 +794,13 @@
    "indexing stuck"
   ],
   "category": "spotlight",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.metadata.mds",
+    "domain": "system"
+   }
+  ]
  },
  {
   "id": "corespotlightd",
@@ -542,7 +812,13 @@
    "high cpu corespotlightd"
   ],
   "category": "spotlight",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.corespotlightd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "bird",
@@ -554,7 +830,13 @@
    "icloud drive stuck"
   ],
   "category": "icloud",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.bird",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "cloudd",
@@ -565,7 +847,13 @@
    "icloud data old"
   ],
   "category": "icloud",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.cloudd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "fileproviderd",
@@ -578,7 +866,13 @@
    "file won't download"
   ],
   "category": "icloud",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.FileProvider",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "accountsd",
@@ -589,7 +883,13 @@
    "account error"
   ],
   "category": "icloud",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.accountsd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "akd",
@@ -601,7 +901,13 @@
    "apple id"
   ],
   "category": "icloud",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.akd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "apsd",
@@ -612,7 +918,13 @@
    "messages arrive late"
   ],
   "category": "icloud",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.apsd",
+    "domain": "system"
+   }
+  ]
  },
  {
   "id": "photolibraryd",
@@ -623,7 +935,13 @@
    "photos library stuck"
   ],
   "category": "photos",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.photolibraryd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "cloudphotod",
@@ -634,7 +952,13 @@
    "photos not uploading"
   ],
   "category": "photos",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.cloudphotod",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "photoanalysisd",
@@ -646,7 +970,13 @@
    "mac hot"
   ],
   "category": "photos",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.photoanalysisd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "mediaanalysisd",
@@ -658,7 +988,13 @@
    "mac hot"
   ],
   "category": "photos",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.mediaanalysisd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "imagent",
@@ -669,7 +1005,13 @@
    "messages not syncing"
   ],
   "category": "messages",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.imagent",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "identityservicesd",
@@ -680,7 +1022,13 @@
    "imessage signed out"
   ],
   "category": "messages",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.identityservicesd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "callservicesd",
@@ -693,6 +1041,12 @@
   ],
   "category": "messages",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.telephonyutilities.callservicesd",
+    "domain": "user"
+   }
+  ],
   "interruption": "Calls in progress may end."
  },
  {
@@ -706,6 +1060,12 @@
   ],
   "category": "keyboard",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.pboard",
+    "domain": "user"
+   }
+  ],
   "interruption": "The item you last copied will be lost."
  },
  {
@@ -717,7 +1077,13 @@
    "input menu gone"
   ],
   "category": "keyboard",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.TextInputMenuAgent",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "TextInputSwitcher",
@@ -728,7 +1094,13 @@
    "globe key"
   ],
   "category": "keyboard",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.TextInputSwitcher",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "AppleSpell",
@@ -739,7 +1111,13 @@
    "spell check stuck"
   ],
   "category": "keyboard",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.applespell",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "fontd",
@@ -751,7 +1129,13 @@
    "wrong font"
   ],
   "category": "keyboard",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.xtyped",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "hidd",
@@ -764,6 +1148,12 @@
   ],
   "category": "keyboard",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.hidd",
+    "domain": "system"
+   }
+  ],
   "interruption": "The keyboard and mouse will stop responding for a moment."
  },
  {
@@ -775,7 +1165,13 @@
    "siri frozen"
   ],
   "category": "siri",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.Siri.agent",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "assistantd",
@@ -786,7 +1182,13 @@
    "siri not working"
   ],
   "category": "siri",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.assistantd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "corespeechd",
@@ -797,7 +1199,13 @@
    "siri can't hear me"
   ],
   "category": "siri",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.corespeechd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "intelligenceplatformd",
@@ -808,7 +1216,13 @@
    "high cpu intelligenceplatformd"
   ],
   "category": "siri",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.intelligenceplatformd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "modelmanagerd",
@@ -819,7 +1233,13 @@
    "apple intelligence stuck"
   ],
   "category": "siri",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.modelmanagerd",
+    "domain": "system"
+   }
+  ]
  },
  {
   "id": "iconservicesagent",
@@ -831,7 +1251,13 @@
    "icons blank"
   ],
   "category": "previews",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.iconservices.iconservicesagent",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "iconservicesd",
@@ -842,7 +1268,13 @@
    "icon not updating"
   ],
   "category": "previews",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.iconservices.iconservicesd",
+    "domain": "system"
+   }
+  ]
  },
  {
   "id": "quicklookd",
@@ -853,7 +1285,13 @@
    "preview blank"
   ],
   "category": "previews",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.quicklook",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "cfprefsd",
@@ -864,7 +1302,17 @@
    "defaults not applied"
   ],
   "category": "previews",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.cfprefsd.xpc.agent",
+    "domain": "user"
+   },
+   {
+    "label": "com.apple.cfprefsd.xpc.daemon",
+    "domain": "system"
+   }
+  ]
  },
  {
   "id": "lsd",
@@ -876,7 +1324,17 @@
    "link won't open"
   ],
   "category": "previews",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.lsd",
+    "domain": "user"
+   },
+   {
+    "label": "com.apple.lsd",
+    "domain": "system"
+   }
+  ]
  },
  {
   "id": "locationd",
@@ -888,7 +1346,13 @@
    "maps can't find me"
   ],
   "category": "location",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.locationd",
+    "domain": "system"
+   }
+  ]
  },
  {
   "id": "routined",
@@ -898,7 +1362,13 @@
    "commute suggestions wrong"
   ],
   "category": "location",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.routined",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "calaccessd",
@@ -909,7 +1379,13 @@
    "events missing"
   ],
   "category": "location",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.calaccessd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "remindd",
@@ -920,7 +1396,13 @@
    "reminder not showing"
   ],
   "category": "location",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.remindd",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "homed",
@@ -931,7 +1413,13 @@
    "lights not responding"
   ],
   "category": "location",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.homed",
+    "domain": "user"
+   }
+  ]
  },
  {
   "id": "backupd",
@@ -944,6 +1432,12 @@
   ],
   "category": "backup",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.backupd",
+    "domain": "system"
+   }
+  ],
   "interruption": "A backup in progress will stop."
  },
  {
@@ -957,6 +1451,16 @@
   ],
   "category": "backup",
   "risk": "disruptive",
+  "jobs": [
+   {
+    "label": "com.apple.mobile.softwareupdated",
+    "domain": "system"
+   },
+   {
+    "label": "com.apple.softwareupdated",
+    "domain": "system"
+   }
+  ],
   "interruption": "Update downloads in progress will stop."
  },
  {
@@ -969,6 +1473,12 @@
    "app store waiting"
   ],
   "category": "backup",
-  "risk": "safe"
+  "risk": "safe",
+  "jobs": [
+   {
+    "label": "com.apple.appstoreagent",
+    "domain": "user"
+   }
+  ]
  }
 ]

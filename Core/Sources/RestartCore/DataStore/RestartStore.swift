@@ -8,19 +8,38 @@ public final class RestartStore {
     // MARK: - Properties
     /// Ids of services with a restart in flight.
     public private(set) var restarting: Set<String> = []
-    private var availability: [String: Availability] = [:]
+    /// As of the last scan, by service id.
+    public private(set) var availability: [String: Availability] = [:]
+    public private(set) var helper: HelperStatus = .notRegistered
+    public private(set) var opensAtLogin = false
     private var confirmed: Set<String> = []
+    private var scans = 0
     private let catalog: Catalog
     private let service: any RestartService
+    private let loginItem: any LoginItemService
 
     // MARK: - Initialization
-    public init(catalog: Catalog, service: any RestartService) {
+    public init(catalog: Catalog, service: any RestartService, loginItem: any LoginItemService) {
         self.catalog = catalog
         self.service = service
+        self.loginItem = loginItem
     }
 
     // MARK: - Methods
-    public func refresh() { availability = service.availability() }
+    /// Looks at the Mac again. The menu opens on the previous answer and redraws when this one arrives.
+    public func refresh() async {
+        scans += 1
+        let scan = scans
+        async let snapshot = service.scan()
+        async let login = loginItem.isEnabled()
+        let (newSnapshot, newLogin) = await (snapshot, login)
+        // A scan that started later has already answered, or will.
+        guard scan == scans else { return }
+        // Assigning an equal value would still redraw the open menu.
+        if availability != newSnapshot.availability { availability = newSnapshot.availability }
+        if helper != newSnapshot.helper { helper = newSnapshot.helper }
+        if opensAtLogin != newLogin { opensAtLogin = newLogin }
+    }
 
     public func rowState(of service: Service) -> RowState {
         RowState(service, availability: availability[service.id] ?? .notRunning, isRestarting: restarting.contains(service.id))
@@ -49,12 +68,29 @@ public final class RestartStore {
     /// Restarts the services one after another. Any that isn't ready is left alone and has no result.
     public func restart(_ services: [Service]) async -> [RestartResult] {
         let targets = services.filter { rowState(of: $0) == .ready }
+        guard !targets.isEmpty else { return [] }
         restarting.formUnion(targets.map(\.id))
         var results: [RestartResult] = []
         for target in targets {
             results.append(RestartResult(service: target, outcome: await service.restart(target)))
             restarting.remove(target.id)
         }
+        await refresh()
         return results
+    }
+
+    public func requestHelperApproval() async {
+        await service.requestHelperApproval()
+        await refresh()
+    }
+
+    public func setOpensAtLogin(_ isEnabled: Bool) async throws {
+        do {
+            try await loginItem.setEnabled(isEnabled)
+        } catch {
+            await refresh()
+            throw error
+        }
+        await refresh()
     }
 }

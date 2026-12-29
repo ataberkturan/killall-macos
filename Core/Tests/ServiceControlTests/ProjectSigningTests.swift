@@ -1,0 +1,25 @@
+import Foundation
+import Testing
+@testable import ServiceControl
+
+/// The team identifier is written in three places: `HelperConstants`, the launchd plist and the Xcode project.
+struct ProjectSigningTests {
+    @Test func projectSignsWithTheSameTeam() throws {
+        let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let project = try String(contentsOf: repository.appending(path: "KillallMac.xcodeproj/project.pbxproj"), encoding: .utf8)
+        #expect(project.contains("DEVELOPMENT_TEAM = \(HelperConstants.teamIdentifier);"))
+        #expect(project.contains("PRODUCT_BUNDLE_IDENTIFIER = \"\(HelperConstants.helperIdentifier)\";"))
+        #expect(project.contains("PRODUCT_BUNDLE_IDENTIFIER = \"\(HelperConstants.appIdentifier)\";"))
+        // The helper must not be debuggable by other processes, and nothing is signed ad hoc by default.
+        let configurations = project.split(separator: "\n").filter { $0.contains("isa = XCBuildConfiguration") }
+        let helper = configurations.filter { $0.contains("PRODUCT_BUNDLE_IDENTIFIER = \"\(HelperConstants.helperIdentifier)\";") }
+        #expect(helper.count == 2)
+        #expect(helper.allSatisfy { $0.contains("CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;") })
+        // The handshake compares builds, so app and helper must inherit one version from the project.
+        let versions = configurations.filter { $0.contains("CURRENT_PROJECT_VERSION") }
+        #expect(versions.count == 2)
+        #expect(versions.allSatisfy { !$0.contains("PRODUCT_BUNDLE_IDENTIFIER") })
+        #expect(!project.contains("CODE_SIGN_IDENTITY = \"-\""))
+    }
+}

@@ -1,5 +1,6 @@
 import AppKit
 import RestartCore
+import ServiceControl
 
 /// A large row: icon, name, one line below it, and sometimes a label or symbol at the end.
 final class ServiceRow: ChoiceView {
@@ -110,7 +111,7 @@ extension ServiceRow.Content {
             subtitle = String(localized: "Not available on this Mac")
             isDimmed = true
         case .locked:
-            subtitle = ["WindowServer", "loginwindow"].contains(service.id)
+            subtitle = LockedServices.reason(forProcessNamed: service.id) == .endsSession
                 ? String(localized: "Can’t be restarted: ends your session")
                 : String(localized: "Can’t be restarted safely")
             trailingSymbol = "lock.fill"

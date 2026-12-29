@@ -1,3 +1,4 @@
+import ServiceControl
 import Testing
 @testable import RestartCore
 
@@ -23,6 +24,29 @@ struct CatalogTests {
     @Test func lockedServicesAreNotInCatalog() {
         for id in ["WindowServer", "loginwindow", "launchd", "watchdogd", "logd", "opendirectoryd", "securityd"] {
             #expect(catalog.service(id: id) == nil)
+            #expect(LockedServices.reason(forProcessNamed: id) != nil)
+        }
+        for service in catalog.services {
+            #expect(LockedServices.reason(forProcessNamed: service.id) == nil, "\(service.id)")
+            #expect(service.risk != .locked)
+        }
+        #expect(LockedServices.reason(forProcessNamed: "WindowServer") == .endsSession)
+        #expect(LockedServices.reason(forProcessNamed: "securityd") == .unsafe)
+    }
+
+    @Test func everyServiceNamesItsLaunchdJobs() throws {
+        for service in catalog.services {
+            #expect(!service.jobs.isEmpty, "\(service.id)")
+            #expect(service.jobs.allSatisfy { LaunchdJobIndex.isValidLabel($0.label) }, "\(service.id)")
+            #expect(Set(service.jobs).count == service.jobs.count, "\(service.id)")
+        }
+        #expect(try #require(catalog.service(id: "Dock")).jobs == [LaunchdJob(label: "com.apple.Dock.agent", domain: .user)])
+        #expect(try #require(catalog.service(id: "coreaudiod")).jobs == [LaunchdJob(label: "com.apple.audio.coreaudiod", domain: .system)])
+        #expect(try #require(catalog.service(id: "cfprefsd")).jobs.map(\.domain) == [.user, .system])
+        #expect(try #require(catalog.service(id: "softwareupdated")).jobs.count == 2)
+        // The PRD lists these under User although a daemon with the same executable exists.
+        for id in ["cloudd", "akd", "rapportd", "iconservicesagent", "nsurlsessiond"] {
+            #expect(try #require(catalog.service(id: id)).jobs.map(\.domain) == [.user], "\(id)")
         }
     }
 

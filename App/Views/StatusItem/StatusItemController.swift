@@ -28,7 +28,7 @@ final class StatusItemController: NSObject {
         content.onPress = { [weak self] in self?.activate($0) }
         buildMenu()
         statusItem.menu = menu
-        observeRestarts()
+        observeStore()
     }
 
     // MARK: - Methods
@@ -48,9 +48,9 @@ final class StatusItemController: NSObject {
             showContent()
             announceHome()
         case .service(let service):
-            closeMenu { $0.choose(service) }
+            closeMenu { await $0.choose(service) }
         case .restartAll(let category):
-            closeMenu { $0.restartAll(in: category) }
+            closeMenu { await $0.restartAll(in: category) }
         }
     }
 
@@ -60,17 +60,27 @@ final class StatusItemController: NSObject {
     }
 
     /// Alerts and results only make sense once the menu is gone.
-    private func closeMenu(then action: @escaping (StatusItemController) -> Void) {
+    private func closeMenu(then action: @escaping (StatusItemController) async -> Void) {
         menu.cancelTracking()
-        Task { action(self) }
+        Task { await action(self) }
     }
 
-    /// A restart can end while the menu is open, and its row must not keep saying "Restarting…".
-    private func observeRestarts() {
-        let changes = Observations { [store] in store.restarting }
+    /// A restart can end, and a look at the Mac can arrive, while the menu is open.
+    private func observeStore() {
+        let changes = Observations { [store] in StoreView(restarting: store.restarting, availability: store.availability, opensAtLogin: store.opensAtLogin) }
         Task { [weak self] in
-            for await _ in changes { self?.showContent() }
+            for await view in changes {
+                self?.openAtLogin.state = view.opensAtLogin ? .on : .off
+                self?.redrawFromStore()
+            }
         }
+    }
+
+    /// Drawing selects a row again, which would be a second highlight while the keyboard is on Open at Login, About or Quit.
+    private func redrawFromStore() {
+        showContent()
+        let isOnStandardItem = menu.highlightedItem.map { $0.view == nil } ?? false
+        if isOnStandardItem || isGoingToStandardItems { content.select(nil) }
     }
 
     private func buildMenu() {
@@ -92,8 +102,16 @@ final class StatusItemController: NSObject {
         [openAtLogin, about, quit].forEach(menu.addItem)
     }
 
-    /// Preview only: the checkmark changes, but nothing is registered with macOS yet.
-    @objc private func toggleOpenAtLogin() { openAtLogin.state = openAtLogin.state == .on ? .off : .on }
+    @objc private func toggleOpenAtLogin() {
+        let isOn = !store.opensAtLogin
+        Task {
+            do {
+                try await store.setOpensAtLogin(isOn)
+            } catch {
+                await RestartAlerts.showLoginItemFailure(error)
+            }
+        }
+    }
 
     @objc private func showAbout() {
         NSApp.activate()
@@ -106,7 +124,8 @@ extension StatusItemController: NSMenuDelegate {
     func menuWillOpen(_ menu: NSMenu) {
         searchRow.field.stringValue = ""
         menuState.reset()
-        store.refresh()
+        // The menu opens on what the last look found and redraws when this one arrives. See `observeStore`.
+        Task { await store.refresh() }
         isGoingToStandardItems = false
         showContent()
         (NSApp as? MenuApplication)?.onMenuKeyDown = { [weak self] in self?.handleKey($0) ?? false }
@@ -115,4 +134,11 @@ extension StatusItemController: NSMenuDelegate {
     func menuDidClose(_ menu: NSMenu) { (NSApp as? MenuApplication)?.onMenuKeyDown = nil }
 
     func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) { keepKeyboardInSearch(whileHighlighting: item) }
+}
+
+/// Everything the menu draws from the store, so that one observation covers all of it.
+private struct StoreView {
+    var restarting: Set<String>
+    var availability: [String: Availability]
+    var opensAtLogin: Bool
 }

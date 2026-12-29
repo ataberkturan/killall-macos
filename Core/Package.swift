@@ -5,10 +5,16 @@ let package = Package(
     name: "Core",
     defaultLocalization: "en",
     platforms: [.macOS(.v26)],
-    products: [.library(name: "RestartCore", targets: ["RestartCore"])],
+    products: [
+        .library(name: "RestartCore", targets: ["RestartCore"]),
+        .library(name: "ServiceControl", targets: ["ServiceControl"]),
+    ],
     targets: [
-        .target(name: "RestartCore", resources: [.process("Resources")]),
-        .testTarget(name: "RestartCoreTests", dependencies: ["RestartCore"]),
+        .target(name: "ServiceControl"),
+        .target(name: "RestartCore", dependencies: ["ServiceControl"], resources: [.process("Resources")]),
+        .target(name: "TestSupport", dependencies: ["ServiceControl"], path: "Tests/TestSupport"),
+        .testTarget(name: "ServiceControlTests", dependencies: ["ServiceControl", "TestSupport"]),
+        .testTarget(name: "RestartCoreTests", dependencies: ["RestartCore", "TestSupport"]),
     ],
     swiftLanguageModes: [.v6]
 )
