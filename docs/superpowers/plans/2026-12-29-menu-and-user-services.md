@@ -8,7 +8,7 @@
 
 **Tech Stack:** Swift 6, AppKit, Swift Testing, libproc, ServiceManagement, Xcode 27.2. No third-party dependencies.
 
-**Spec:** [docs/PRD.md](../../PRD.md), with service texts in [docs/SERVICES.md](../../SERVICES.md) and rules in [AGENTS.md](../../../AGENTS.md)
+**Spec:** [the design](../specs/2026-12-29-app-design-and-icon-design.md) for everything a person sees, drawn in [docs/design/screens.html](../../design/screens.html), and [docs/PRD.md](../../PRD.md), with service texts in [docs/SERVICES.md](../../SERVICES.md) and rules in [AGENTS.md](../../../AGENTS.md)
 
 ## Scope
 
@@ -16,7 +16,7 @@ The PRD has three parts that can each ship and be tested alone. This is the firs
 
 1. **This plan:** the menu, search and user services. Root services, including Audio and Bluetooth in Favorites, appear but are disabled.
 2. **Next plan:** the privileged helper, root services and Other Services. It depends on the result of Task 1.
-3. **Last plan:** app icon, signing, notarization and release.
+3. **Last plan:** signing, notarization and release. The app icon already exists and is wired in here (Task 6).
 
 ## Global Constraints
 
@@ -30,6 +30,7 @@ The PRD has three parts that can each ship and be tested alone. This is the firs
 - No `NSVisualEffectView`, custom menu background, hard-coded colors or `UIDesignRequiresCompatibility`.
 - UI text, code and comments are in English. User-facing strings go through `String(localized:)`.
 - Say "restarted", never "fixed", after a restart.
+- The board in `docs/design/screens.html` fixes layout, order, text and states. Never copy its hex colors, glass or symbol artwork into code; use system colors and SF Symbols.
 - **Ask the user before restarting any real service on their Mac.**
 - Approval of this plan covers its commits on `docs/prd-and-agents` or a branch made from it. It does not cover pushing.
 
@@ -40,6 +41,7 @@ The PRD has three parts that can each ship and be tested alone. This is the firs
 3. Return is pressed twice, or a service is chosen again while restarting: the second request is ignored (Task 4).
 4. A very long paste, emoji or only filler words in search: no crash or hang, and "No Results" when nothing matches (Task 2).
 5. An always-running service doesn't come back: the app starts it, and explains the failure if that doesn't work either (Task 4).
+6. The menu is opened again while a restart is still running: that row reads "Restarting…", not "Not Running", and can't be chosen again (Tasks 5, 7).
 
 ## File Structure
 
@@ -62,6 +64,9 @@ App/SearchFieldView.swift                       search row
 App/MenuContentView.swift                       lays out rows and tiles
 App/ChoiceView.swift, ServiceRow.swift, CategoryTile.swift
 App/CategoryStyle.swift                         symbol, short name and color per category
+App/AppIcon.icon                                Icon Composer document (exists, generated)
+App/Assets.xcassets/MenuBarIcon.imageset        menu bar template glyph (SVG)
+Scripts/make-icon.py                            draws the icon document and the menu bar glyph (exists)
 App/RestartAlerts.swift                         confirmation and failure alerts
 docs/COMPATIBILITY.md                           what happened when each service was tried
 ```
@@ -219,8 +224,9 @@ public protocol ProcessLookup: Sendable {
     func process(pid: pid_t) -> RunningProcess?
 }
 public struct SystemProcessLookup: ProcessLookup { public init() }
-public enum Availability: Equatable, Sendable { case ready, needsHelper, notRunning }
-public func availability(of: Service, in: [RunningProcess], uid: uid_t) -> Availability
+public enum Availability: Equatable, Sendable { case ready, needsHelper, notRunning, missing }
+public func availability(of: Service, in: [RunningProcess], uid: uid_t,
+                         fileExists: (String) -> Bool) -> Availability
 ```
 
 - [ ] **Step 1: Write the failing tests**
@@ -233,9 +239,12 @@ public func availability(of: Service, in: [RunningProcess], uid: uid_t) -> Avail
 @Test func rootProcessNeedsHelper() // uid 0 -> .needsHelper
 @Test func anotherUsersCopyDoesNotCount() // uid 502 only, we are 501 -> .notRunning
 @Test func ownCopyWinsOverRootCopy() // both present -> .ready
+@Test func serviceWithNoFileIsMissing()        // fileExists false for every path, no process -> .missing
+@Test func oneExistingPathIsEnough()           // softwareupdated: one of two paths exists -> .notRunning
+@Test func runningProcessWinsOverMissingFile() // process at the path but fileExists false -> .ready
 ```
 
-System accounts have a uid below 500. A process owned by one of those needs the helper; one owned by another person is ignored.
+System accounts have a uid below 500. A process owned by one of those needs the helper; one owned by another person is ignored. `.missing` means no process matched and no file exists at any of the service's paths; the app passes `FileManager.default.fileExists(atPath:)`.
 
 - [ ] **Step 2: Run them.** Expected: FAIL.
 - [ ] **Step 3: Implement** with `proc_listallpids`, `proc_pidpath` and `proc_pidinfo(PROC_PIDT_SHORTBSDINFO)`. Don't use `PROC_PIDTBSDINFO`: on this Mac it failed for 222 processes of other users, and the short version failed for none.
@@ -304,7 +313,8 @@ Behavior, in order:
 **Interfaces — Consumes:** `Catalog`, `ServiceSearch`, `Availability`. **Produces:**
 
 ```swift
-public enum MenuChoice: Hashable, Sendable { case service(Service), category(ServiceCategory), restartAll(ServiceCategory) }
+public enum MenuChoice: Hashable, Sendable { case service(Service), category(ServiceCategory), restartAll(ServiceCategory), back }
+public enum RowState: Equatable, Sendable { case ready, restarting, needsHelper, notRunning, missing }
 public enum MenuScreen: Equatable, Sendable { case home, category(ServiceCategory), results(String) }
 public enum MenuMove: Sendable { case up, down, left, right }
 public struct MenuModel: Sendable {
@@ -313,14 +323,17 @@ public struct MenuModel: Sendable {
     public private(set) var screen: MenuScreen
     public private(set) var choices: [MenuChoice]   // in drawing order
     public private(set) var selection: Int?
-    public var availability: [String: Availability] // by service id; missing means .notRunning
+    public var availability: [String: Availability] // by service id; an absent id means .notRunning
+    public var restarting: Set<String>              // service ids with a restart in flight
     public mutating func reset()
     public mutating func setQuery(_ text: String)
     public mutating func open(_ category: ServiceCategory)
+    public mutating func goBack()                   // from a category to home
     public mutating func select(_ index: Int?)
     public mutating func move(_ move: MenuMove)
     public mutating func escape() -> Bool           // true when the menu should close
     public func isEnabled(_ choice: MenuChoice) -> Bool
+    public func rowState(of service: Service) -> RowState
     public func restartAllTargets(in: ServiceCategory) -> [Service]
 }
 ```
@@ -331,19 +344,22 @@ public struct MenuModel: Sendable {
 @Test func homeShowsFavoritesThenCategories()    // 4 services, 16 categories, no selection
 @Test func typingShowsResultsAndSelectsFirst()   // "no sound" -> selection 0 is coreaudiod
 @Test func blankQueryReturnsHome()               // "   "
-@Test func openingCategoryListsItsServices()     // plus .restartAll last, selection 0
+@Test func openingCategoryListsItsServices()     // .back first, services, .restartAll last; selection 1, the first service
+@Test func backReturnsHome()                     // activating .back gives .home; isEnabled(.back) is true
 @Test func escapeClearsQueryThenCloses()         // false, then true
 @Test func escapeLeavesCategory()                // false and .home
 @Test func arrowsMoveByRowInTiles()              // down from tile 0 selects tile 4; up from tile 0 selects the last favorite
 @Test func arrowsStopAtTheEnds()
-@Test func disabledServicesCanBeSelectedButNotActivated() // isEnabled false for .needsHelper and .notRunning
+@Test func disabledServicesCanBeSelectedButNotActivated() // isEnabled false for .needsHelper, .notRunning, .missing and restarting
+@Test func rowStateFollowsPrecedence()           // missing, then restarting, then needsHelper, then notRunning, else ready
+@Test func restartingRowIsNotReportedAsNotRunning() // id in restarting and availability .notRunning -> .restarting
 @Test func restartAllCoversOnlyReadySafeServices()        // Interface excludes Finder
 @Test func restartAllIsDisabledWithoutTargets()
 @Test func noResultsHasNoSelection()
 ```
 
 - [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement `MenuModel`.** Left and right only act on tiles. In a category, `escape()` returns home.
+- [ ] **Step 3: Implement `MenuModel`.** Left and right only act on tiles. In a category, `escape()` and `goBack()` both return home; the view calls `goBack()` when `.back` is activated. Restart All targets are the category's services whose `rowState` is `.ready` and whose risk is `.safe`.
 - [ ] **Step 4: Run the tests.** Expected: PASS.
 - [ ] **Step 5: Commit** (`feat: add menu state and keyboard navigation`).
 
@@ -368,8 +384,21 @@ Layout, from the approved prototype ([menu](../../images/menu.png), [search](../
 - Search: standard large `NSSearchField`, 14-point system font, no focus ring, placeholder "Search or Describe a Problem", 10-point side margins.
 - Service row: 50 points high, 32-point rounded icon, 14-point semibold name, 12-point secondary summary, process name as the tooltip. Selected rows use `selectedContentBackgroundColor`, `alternateSelectedControlTextColor` text, a 12-point radius and an `arrow.clockwise` symbol.
 - Category tile: four columns, 70 points high, 8-point gaps, 30-point icon, 11-point medium name, 14-point radius, `quaternarySystemFill`, or `secondarySystemFill` when selected.
-- Headers are "Favorites", "Categories" or the category name. An empty search shows "No Results".
-- A service that needs the helper shows "Not available yet" instead of its summary. Disabled rows are dimmed.
+- Headers are "Favorites" and "Categories". An empty search shows "No Results", centered, in secondary text.
+- In a category the header is a button, `MenuChoice.back`: `chevron.left` and the category's full name ("Audio & Media"), in the header's font. Clicking it goes home.
+- Restart All is a service-style row after a separator: gray `arrow.clockwise` icon, name "Restart All", subtitle "Restarts N safe services in this category" ("Restarts 1 safe service in this category" for one). With no targets it is disabled and reads "No safe services to restart".
+- Rows by `RowState`. Dimmed means the name in `disabledControlTextColor` and the icon view at reduced alpha:
+
+| `RowState` | Dimmed | Subtitle | Trailing edge |
+|---|---|---|---|
+| `.ready` | no | the summary | nothing; `arrow.clockwise` when selected |
+| `.restarting` | yes | the summary | "Restarting…" |
+| `.notRunning` | yes | the summary | "Not Running" |
+| `.needsHelper` | yes | "Not available yet" | `lock.fill` |
+| `.missing` | yes | "Not available on this Mac" | nothing |
+
+- Trailing labels are 12-point secondary text. A selected row that isn't `.ready` keeps its label or lock and shows no restart symbol.
+- The footer items are standard `NSMenuItem`s: Open at Login, About killall-macos, Quit killall-macos (⌘Q).
 - Resolve layer colors again when the appearance changes.
 
 | Category | Tile name | Symbol | System color |
@@ -391,13 +420,14 @@ Layout, from the approved prototype ([menu](../../images/menu.png), [search](../
 | Location, Calendar & Home | Location | location.fill | blue |
 | Backup & Updates | Backup | clock.arrow.circlepath | green |
 
-- [ ] **Step 1: Create the project** and an empty `LSUIElement` app with the status item (`arrow.clockwise`, template, accessibility label "Restart Services").
+- [ ] **Step 1: Create the project** and an empty `LSUIElement` app with the status item (the `MenuBarIcon` asset, template, 18 points, accessibility label "Restart Services"). Add `docs/design/icon/menu-bar.svg` to `App/Assets.xcassets` as `MenuBarIcon`, rendered as a template image with vector data preserved. `App/AppIcon.icon` is already in the `App` group; set the target's app icon name to `AppIcon`.
 Run: `xcodebuild -project KillallMac.xcodeproj -scheme KillallMac -derivedDataPath build build`. Expected: `BUILD SUCCEEDED`. Add `build/` to `.gitignore`.
 - [ ] **Step 2: Build the search row and content view** from `MenuModel.choices`. Give the field focus in `viewDidMoveToWindow`, using `RunLoop.main.perform(inModes: [.eventTracking, .default])`; the prototype showed this works while the menu tracks.
 - [ ] **Step 3: Connect the keyboard** through `control(_:textView:doCommandBy:)`: arrows to `move`, Return to the selected choice, Esc to `escape()`. Clicking a category opens it in place. `onActivate` closes the menu first.
 - [ ] **Step 4: Load availability off the main actor** in `menuWillOpen`. The menu opens immediately and rows update when it arrives; a full scan took about 36 ms on this Mac.
 - [ ] **Step 5: Add accessibility:** rows and tiles are buttons with the full service or category name as the label, the summary as help, an enabled state and a press action. Moving the selection posts `.selectedChildrenChanged` and announces the selected name.
-- [ ] **Step 6: Run the app and compare it with both screenshots.** Expected: same layout; typing works right after opening; the search text is empty each time.
+- [ ] **Step 6: Run the app and compare it with the board** (`docs/design/screens.html`: Home, Search results, Inside a category, No results, Row and tile states). Expected: same layout, order and text; typing works right after opening; the search text is empty each time.
+- [ ] **Step 6b: Make the menu bar glyph readable.** Look at it in the real menu bar at 1x and 2x, in light and dark, next to Apple's status items. Adjust the `GLYPH` line in `Scripts/make-icon.py` (fewer or larger teeth, a heavier ring), rerun it and copy the SVG into the asset. If it still reads worse than its neighbors, use the SF Symbol `arrow.clockwise` instead and record that in the design document's Open section.
 - [ ] **Step 7: Add the working build, test and run commands to `AGENTS.md` and commit** (`feat: add menu bar app with search`).
 
 ### Task 7: Restart from the menu
@@ -407,14 +437,15 @@ Run: `xcodebuild -project KillallMac.xcodeproj -scheme KillallMac -derivedDataPa
 **Interfaces — Consumes:** `ServiceRestarter.restart(_:)`, `StatusItemController.onActivate`.
 
 - [ ] **Step 1: Confirm disruptive services.** `NSAlert` with the title "Restart \(name)?", the service's `interruption` as text, and buttons Restart and Cancel. After the first Restart, remember the service ID in `UserDefaults` under `confirmedServices` and don't ask again.
-- [ ] **Step 2: Show the result** in the status item for 1.5 seconds: `checkmark.circle` for `.restarted` and `.startsWhenNeeded`, with "\(name) Restarted" or "\(name) Starts When Needed" as the tooltip and a VoiceOver announcement. Return to `arrow.clockwise` afterwards. `.alreadyInProgress` changes nothing.
+- [ ] **Step 2: Show progress.** When a restart is requested, insert the service id into `MenuModel.restarting` and remove it when the result arrives. While the set isn't empty, the status item's image fades between full and half opacity (held at half with Reduce Motion) and its tooltip is "Restarting \(name)", or "Restarting N Services" for Restart All. With overlapping restarts the icon leaves this state only when the last one ends, then shows the last result.
+- [ ] **Step 2b: Show the result** in the status item for 1.5 seconds: `checkmark.circle` for `.restarted` and `.startsWhenNeeded`, with "\(name) Restarted" or "\(name) Starts When Needed" as the tooltip and a VoiceOver announcement. Return to the idle glyph afterwards. `.alreadyInProgress` changes nothing.
 - [ ] **Step 3: Show failures** in an alert titled "\(name) Couldn't Be Restarted", with one of:
   - `.permissionDenied`: "macOS didn't allow this service to be restarted."
   - `.didNotStop`: "The service is still running and didn't respond to the request."
   - `.didNotReturn`: "The service stopped but hasn't started again. macOS may start it when it's needed."
-- [ ] **Step 4: Restart All** runs `restartAllTargets(in:)` one after another and shows one result. Failures are listed by name in a single alert.
+- [ ] **Step 4: Restart All** runs `restartAllTargets(in:)` one after another and shows one result. `.startsWhenNeeded` counts as restarted. All succeeded: the checkmark with the tooltip "N Services Restarted". Exactly one failed: the single-service alert from Step 3, with its reason. Two or more failed: an alert titled "N Services Couldn't Be Restarted" listing the failed names one per line, then a blank line and "The other N services in \(category) restarted." ("The other service in \(category) restarted." for one; no last sentence for none).
 - [ ] **Step 5: Add Open at Login** with `SMAppService.mainApp`, its checkmark read from `status` whenever the menu opens. If registering throws, show the error and leave the item unchecked. About uses the standard about panel, brought to the front.
-- [ ] **Step 6: Build, then check with the user's permission:** Notification Center restarts from one click; "notification stuck" and Return restarts it too; Finder asks first, and Cancel does nothing.
+- [ ] **Step 6: Build, then check with the user's permission:** Notification Center restarts from one click, and reopening the menu at once shows its row as "Restarting…"; "notification stuck" and Return restarts it too; Finder asks first, and Cancel does nothing.
 - [ ] **Step 7: Commit** (`feat: restart services from the menu`).
 
 ### Task 8: Try every user service and finish
@@ -424,6 +455,6 @@ Run: `xcodebuild -project KillallMac.xcodeproj -scheme KillallMac -derivedDataPa
 - [ ] **Step 1: Ask the user for a time** when their work is saved, and show them the full list with interruptions. Skip anything they decline.
 - [ ] **Step 2: Restart each user service through the app**, one at a time, and record the result. Stop at once if the session is affected, move that service to the locked list, and tell the user.
 - [ ] **Step 3: Correct the catalog** where a service, relaunch type or description turned out wrong. Regenerate it and rerun `swift test --package-path Core`. Expected: PASS.
-- [ ] **Step 4: Check Liquid Glass:** light and dark mode, light and dark wallpapers, each system Liquid Glass look, Reduce Transparency, Increase Contrast and Reduce Motion. Descriptions must stay readable. Save light and dark screenshots to `docs/images/`.
+- [ ] **Step 4: Check Liquid Glass:** light and dark mode, light and dark wallpapers, each system Liquid Glass look, Reduce Transparency, Increase Contrast and Reduce Motion. Descriptions must stay readable. Compare light mode with the board's Light mode frames. Save light and dark screenshots to `docs/images/`.
 - [ ] **Step 5: Check input:** the whole menu with a real keyboard, including typing right after opening, and with VoiceOver.
 - [ ] **Step 6: Write the README** (what it does, macOS 26 or later, how to build, that root services come next) **and commit** (`docs: record service compatibility`).

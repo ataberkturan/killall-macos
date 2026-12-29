@@ -107,7 +107,8 @@ The entire app must look right with Liquid Glass.
   first version is not expected to need one. Glass is never layered on glass.
 - `UIDesignRequiresCompatibility` is not used.
 - The app icon is layered and made in Icon Composer, with default, dark, clear and tinted
-  variants. The menu bar icon is an SF Symbol template image.
+  variants. The menu bar icon is a template image drawn from the app icon. If that
+  drawing doesn't read at menu bar size, the SF Symbol `arrow.clockwise` is used instead.
 - Every screen is checked in light and dark mode, over light and dark wallpapers, with each
   system Liquid Glass look, and with Reduce Transparency, Increase Contrast and Reduce Motion.
 
