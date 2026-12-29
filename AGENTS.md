@@ -61,6 +61,10 @@ parts (`@Environment`, `body`, style protocols) don't apply here.
 - The open menu takes arrow keys, Tab, Return and Esc before any view in it. `MenuApplication` passes them
   to `StatusItemController+Keyboard` first. Test keys with queued `NSEvent`s or a real keyboard: calling
   the field's delegate directly skips the menu and hides bugs.
+- `MenuApplication` passes clicks along too, so that the second click of a double click never reaches the screen
+  the first one opened.
+- An alert is shown only through `RestartAlerts`. It waits for the menu to close, takes the keyboard, and gives the
+  focus back afterwards.
 - Custom rows need their own selection, keyboard handling and accessibility role, label and
   press action. Don't call private menu API to highlight items.
 - **Search is the core feature.** Typing must work as

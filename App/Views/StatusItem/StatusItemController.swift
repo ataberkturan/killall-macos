@@ -6,6 +6,7 @@ final class StatusItemController: NSObject {
     // MARK: - Properties
     let store: RestartStore
     let icon: StatusIcon
+    let alerts = RestartAlerts()
     let menu = NSMenu()
     let searchRow = SearchFieldView()
     let content = MenuContentView()
@@ -33,7 +34,7 @@ final class StatusItemController: NSObject {
         // Without its menu the item sends this action instead.
         statusItem.button?.target = self
         statusItem.button?.action = #selector(bringAlertForward)
-        RestartAlerts.onPresent = { [weak self] isPresented in self?.statusItem.menu = isPresented ? nil : self?.menu }
+        alerts.onPresent = { [weak self] isPresented in self?.statusItem.menu = isPresented ? nil : self?.menu }
         observeStore()
     }
 
@@ -127,12 +128,12 @@ final class StatusItemController: NSObject {
             do {
                 try await store.setOpensAtLogin(isOn)
             } catch {
-                await RestartAlerts.showLoginItemFailure(error)
+                await alerts.showLoginItemFailure(error)
             }
         }
     }
 
-    @objc private func bringAlertForward() { RestartAlerts.bringForward() }
+    @objc private func bringAlertForward() { alerts.bringForward() }
 
     @objc private func showAbout() {
         NSApp.activate()

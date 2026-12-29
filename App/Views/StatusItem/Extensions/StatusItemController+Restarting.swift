@@ -7,7 +7,7 @@ extension StatusItemController {
     func choose(_ service: Service) async {
         if store.rowState(of: service) == .needsHelper { return await askForApproval(service) }
         if store.needsConfirmation(service) {
-            guard await RestartAlerts.confirm(service) else { return }
+            guard await alerts.confirm(service) else { return }
             store.confirm(service)
         }
         icon.showRestarting(String(localized: "Restarting \(service.name)"))
@@ -27,8 +27,8 @@ extension StatusItemController {
 
     /// Registers the helper and opens System Settings. The person approves it there and chooses the service again.
     private func askForApproval(_ service: Service) async {
-        guard store.helper != .unsupportedBuild else { return await RestartAlerts.showUnsupportedBuild(service) }
-        guard await RestartAlerts.askForApproval(service) else { return }
+        guard store.helper != .unsupportedBuild else { return await alerts.showUnsupportedBuild(service) }
+        guard await alerts.askForApproval(service) else { return }
         await store.requestHelperApproval()
     }
 
@@ -38,7 +38,7 @@ extension StatusItemController {
         case .startsWhenNeeded: showDone(String(localized: "\(result.service.name) Starts When Needed"))
         case .failed(let failure):
             showIdleIfFinished()
-            await RestartAlerts.showFailure(result.service, failure)
+            await alerts.showFailure(result.service, failure)
         }
     }
 
@@ -49,7 +49,7 @@ extension StatusItemController {
         case 1: await show(failed[0])
         default:
             showIdleIfFinished()
-            await RestartAlerts.showFailures(failed.map(\.service), restarted: results.count - failed.count, in: category)
+            await alerts.showFailures(failed.map(\.service), restarted: results.count - failed.count, in: category)
         }
     }
 
