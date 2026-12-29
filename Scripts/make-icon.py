@@ -63,8 +63,8 @@ def rgb(h):
 
 
 # App icon, on Icon Composer's 1024 canvas. Six teeth 45 degrees apart; the last two positions are the arrow.
-COG = cog(512, 524, 214, 92, 8, 283, [30, 75, 120, 165, 210, 255], 58, 11, 7, 1.12, 1.62)
-HUB = dot(512, 524, 60)
+COG = cog(512, 526, 246, 106, 8, 283, [30, 75, 120, 165, 210, 255], 66, 11, 7, 1.12, 1.62)
+HUB = dot(512, 526, 69)
 
 icon = ROOT / "App/Resources/AppIcon.icon"
 (icon / "Assets").mkdir(parents=True, exist_ok=True)

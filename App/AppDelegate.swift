@@ -12,7 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let helper = HelperClient()
         #if DEBUG
-        // For development: `KillallMac --unregister-helper` takes the helper out of System Settings again.
+        // For development: `KillAll --unregister-helper` takes the helper out of System Settings again.
         if CommandLine.arguments.contains("--unregister-helper") {
             Task {
                 await helper.unregister()

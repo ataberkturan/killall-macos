@@ -12,7 +12,7 @@ certificate; an ad hoc build runs without it. What has been tried on a real Mac 
 ```bash
 swift test --package-path Core
 xcodebuild -project KillallMac.xcodeproj -scheme KillallMac -derivedDataPath build build
-open build/Build/Products/Debug/KillallMac.app
+open build/Build/Products/Debug/KillAll.app
 ```
 
 Without the team's certificate, add `CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=` to the `xcodebuild` command.
