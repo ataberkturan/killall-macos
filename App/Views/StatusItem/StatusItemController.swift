@@ -6,6 +6,7 @@ final class StatusItemController: NSObject {
     // MARK: - Properties
     let store: RestartStore
     let icon: StatusIcon
+    let alerts = RestartAlerts()
     let menu = NSMenu()
     let searchRow = SearchFieldView()
     let content = MenuContentView()
@@ -13,6 +14,8 @@ final class StatusItemController: NSObject {
     var searchAnnouncement: Task<Void, Never>?
     /// True while the menu's own Down key carries the highlight past the content. See `goDown`.
     var isGoingToStandardItems = false
+    /// True from a click that changes the screen until the next click that isn't part of the same double click.
+    private var isIgnoringRepeatedClicks = false
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let openAtLogin = NSMenuItem()
 
@@ -28,6 +31,10 @@ final class StatusItemController: NSObject {
         content.onPress = { [weak self] in self?.activate($0) }
         buildMenu()
         statusItem.menu = menu
+        // Without its menu the item sends this action instead.
+        statusItem.button?.target = self
+        statusItem.button?.action = #selector(bringAlertForward)
+        alerts.onPresent = { [weak self] isPresented in self?.statusItem.menu = isPresented ? nil : self?.menu }
         observeStore()
     }
 
@@ -40,10 +47,12 @@ final class StatusItemController: NSObject {
         guard store.isEnabled(choice) else { return }
         switch choice {
         case .category(let category):
+            isIgnoringRepeatedClicks = true
             menuState.open(category)
             showContent()
             content.announceSelection(after: category.style.fullName)
         case .back:
+            isIgnoringRepeatedClicks = true
             menuState.goBack()
             showContent()
             announceHome()
@@ -52,6 +61,17 @@ final class StatusItemController: NSObject {
         case .restartAll(let category):
             closeMenu { await $0.restartAll(in: category) }
         }
+    }
+
+    private func handleEvent(_ event: NSEvent) -> Bool {
+        event.type == .keyDown ? handleKey(event) : isRepeatedClick(event)
+    }
+
+    /// The second click of a double click on a tile would land on whatever the new screen put under the pointer:
+    /// a service, Restart All or Quit.
+    private func isRepeatedClick(_ event: NSEvent) -> Bool {
+        if event.type == .leftMouseDown, event.clickCount <= 1 { isIgnoringRepeatedClicks = false }
+        return isIgnoringRepeatedClicks
     }
 
     private func select(_ index: Int?) {
@@ -108,10 +128,12 @@ final class StatusItemController: NSObject {
             do {
                 try await store.setOpensAtLogin(isOn)
             } catch {
-                await RestartAlerts.showLoginItemFailure(error)
+                await alerts.showLoginItemFailure(error)
             }
         }
     }
+
+    @objc private func bringAlertForward() { alerts.bringForward() }
 
     @objc private func showAbout() {
         NSApp.activate()
@@ -127,11 +149,12 @@ extension StatusItemController: NSMenuDelegate {
         // The menu opens on what the last look found and redraws when this one arrives. See `observeStore`.
         Task { await store.refresh() }
         isGoingToStandardItems = false
+        isIgnoringRepeatedClicks = false
         showContent()
-        (NSApp as? MenuApplication)?.onMenuKeyDown = { [weak self] in self?.handleKey($0) ?? false }
+        (NSApp as? MenuApplication)?.onMenuEvent = { [weak self] in self?.handleEvent($0) ?? false }
     }
 
-    func menuDidClose(_ menu: NSMenu) { (NSApp as? MenuApplication)?.onMenuKeyDown = nil }
+    func menuDidClose(_ menu: NSMenu) { (NSApp as? MenuApplication)?.onMenuEvent = nil }
 
     func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) { keepKeyboardInSearch(whileHighlighting: item) }
 }

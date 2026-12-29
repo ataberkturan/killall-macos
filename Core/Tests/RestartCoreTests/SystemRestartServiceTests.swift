@@ -15,6 +15,7 @@ struct SystemRestartServiceTests {
     let pboardPath = "/usr/libexec/pboard"
     let syncPath = "/usr/libexec/syncdefaultsd"
     let storesPath = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
+    let loginWindowPath = "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow"
     let windowServerPath = "/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer"
 
     var index: LaunchdJobIndex {
@@ -25,6 +26,7 @@ struct SystemRestartServiceTests {
             .init(job: .init(label: "com.apple.cfprefsd.xpc.agent", domain: .user), program: prefsPath, relaunch: .onDemand),
             .init(job: .init(label: "com.apple.cfprefsd.xpc.daemon", domain: .system), program: prefsPath, relaunch: .onDemand),
             .init(job: .init(label: "com.apple.syncdefaultsd", domain: .user), program: syncPath, relaunch: .onDemand),
+            .init(job: .init(label: "com.apple.loginwindow", domain: .system), program: loginWindowPath, relaunch: .onDemand),
             .init(job: .init(label: "com.apple.WindowServer", domain: .system), program: windowServerPath, relaunch: .onDemand),
             .init(job: .init(label: "com.apple.metadata.mds.index", domain: .system), program: storesPath, relaunch: .onDemand),
             .init(job: .init(label: "com.apple.metadata.mds.index.readonly", domain: .system), program: storesPath, relaunch: .always),
@@ -110,6 +112,26 @@ struct SystemRestartServiceTests {
         #expect(backend.search("mds_stores").first { $0.id == "mds_stores" }?.risk == .locked)
         // The twin job runs cfprefsd, which the catalog already has.
         #expect(backend.search("cfprefsd").map(\.id) == ["cfprefsd"])
+    }
+
+    /// loginwindow is a daemon that runs as the person who is logged in.
+    @Test func loginwindowIsListedAsLockedAndNeverSignalled() async throws {
+        system.add(loginWindowPath, pid: 44, uid: 501)
+        let backend = make()
+        _ = await backend.scan()
+        let found = try #require(backend.search("loginwindow").first)
+        #expect(found.id == "loginwindow")
+        #expect(found.risk == .locked)
+        #expect(await backend.restart(found) == .failed(.permissionDenied))
+        #expect(system.signals.isEmpty)
+    }
+
+    /// Only locked services get past the owner rule. Any other daemon still has to run as a system account.
+    @Test func otherDaemonsUnderAPersonsAccountAreNotListed() async {
+        system.add(storesPath, pid: 45, uid: 501)
+        let backend = make()
+        _ = await backend.scan()
+        #expect(backend.search("mds_stores").allSatisfy { $0.id != "mds_stores" })
     }
 
     @Test func catalogResultsComeBeforeOtherServices() async {
