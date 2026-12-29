@@ -3,8 +3,10 @@ import Darwin
 /// The real process table, through libproc and sysctl. Works without privileges for every user's processes:
 /// on macOS 27.0.1 `PROC_PIDTBSDINFO` fails for other users' processes, so it isn't used.
 public struct SystemProcessLookup: ProcessLookup {
+    // MARK: - Initialization
     public init() {}
 
+    // MARK: - Methods
     public func all() -> [RunningProcess] {
         // The table can grow between the two calls, so leave room.
         let estimate = proc_listallpids(nil, 0)

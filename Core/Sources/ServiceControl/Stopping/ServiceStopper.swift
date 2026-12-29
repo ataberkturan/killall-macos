@@ -17,15 +17,14 @@ public enum StopOutcome: Equatable, Sendable {
 /// launchd does that.
 public struct ServiceStopper: Sendable {
     // MARK: - Properties
-    public var termTimeout: Duration = .seconds(3)
-    public var killTimeout: Duration = .seconds(2)
-    public var pollInterval: Duration = .milliseconds(100)
+    static let termTimeout: Duration = .seconds(3)
+    static let killTimeout: Duration = .seconds(2)
 
     private let lookup: any ProcessLookup
     private let signals: any SignalSender
     /// A last check on the process itself, on top of path, owner and parent. The real one requires Apple's signature.
     private let isTrusted: @Sendable (RunningProcess) -> Bool
-    private let sleep: @Sendable (Duration) async -> Void
+    private let poll: Poll
 
     // MARK: - Initialization
     public init(lookup: any ProcessLookup, signals: any SignalSender,
@@ -34,7 +33,7 @@ public struct ServiceStopper: Sendable {
         self.lookup = lookup
         self.signals = signals
         self.isTrusted = isTrusted
-        self.sleep = sleep
+        poll = Poll(sleep: sleep)
     }
 
     // MARK: - Methods
@@ -45,12 +44,12 @@ public struct ServiceStopper: Sendable {
         var refusals = 0
         for instance in instances where send(SIGTERM, to: instance, of: target) == .refused { refusals += 1 }
         guard refusals < instances.count else { return .denied }
-        if await haveExited(instances, within: termTimeout) { return .stopped }
+        if await haveExited(instances, within: Self.termTimeout) { return .stopped }
 
         // A cancelled task makes every sleep return at once. Don't mistake that for the timeout.
         guard !Task.isCancelled else { return .didNotStop }
-        for instance in instances where isRunning(instance) { _ = send(SIGKILL, to: instance, of: target) }
-        return await haveExited(instances, within: killTimeout) ? .stopped : .didNotStop
+        for instance in instances where lookup.isRunning(instance) { _ = send(SIGKILL, to: instance, of: target) }
+        return await haveExited(instances, within: Self.killTimeout) ? .stopped : .didNotStop
     }
 
     private enum Delivery { case sent, gone, refused }
@@ -67,18 +66,7 @@ public struct ServiceStopper: Sendable {
         }
     }
 
-    private func isRunning(_ instance: RunningProcess) -> Bool {
-        guard let current = lookup.process(pid: instance.pid) else { return false }
-        return current.identity == instance.identity && !current.isZombie
-    }
-
     private func haveExited(_ instances: [RunningProcess], within timeout: Duration) async -> Bool {
-        var waited = Duration.zero
-        while true {
-            if !instances.contains(where: isRunning) { return true }
-            guard waited < timeout, !Task.isCancelled else { return false }
-            await sleep(pollInterval)
-            waited += pollInterval
-        }
+        await poll.wait(for: timeout) { !instances.contains(where: lookup.isRunning) }
     }
 }

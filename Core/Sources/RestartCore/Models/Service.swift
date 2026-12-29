@@ -16,6 +16,9 @@ public struct Service: Codable, Hashable, Identifiable, Sendable {
     /// The launchd jobs that run this process. A restart stops every running one.
     public let jobs: [LaunchdJob]
 
+    /// True for the few processes whose restart would close the login session. They are always locked.
+    public var endsSession: Bool { LockedServices.reason(forProcessNamed: id) == .endsSession }
+
     // MARK: - Methods
     /// A service found on this Mac that the catalog doesn't describe. It is known only by its process name.
     public static func other(id: String, risk: RiskLevel, jobs: [LaunchdJob] = []) -> Service {

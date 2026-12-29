@@ -2,6 +2,7 @@ import Foundation
 
 /// Turns what people type, and the catalog's texts, into comparable words.
 public enum TextMatching {
+    // MARK: - Properties
     /// Words that carry no meaning in a problem description. "not", "no" and "won't" are kept: they carry it.
     static let fillers: Set<String> = [
         "my", "the", "a", "an", "is", "are", "i", "it", "to", "in", "on", "of", "and", "for", "me", "im", "its",
@@ -9,6 +10,7 @@ public enum TextMatching {
     ]
     private static let locale = Locale(identifier: "en_US")
 
+    // MARK: - Methods
     /// Lowercased, without diacritics or apostrophes, and with "wi-fi" as one word.
     public static func fold(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: locale)

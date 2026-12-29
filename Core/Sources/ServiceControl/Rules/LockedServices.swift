@@ -1,5 +1,6 @@
 /// Processes nobody may restart: not the app, not the helper. Both compile this list in.
 public enum LockedServices {
+    // MARK: - Properties
     public enum Reason: Equatable, Sendable { case endsSession, unsafe }
 
     /// Restarting either one closes the login session and every open app.
@@ -30,6 +31,7 @@ public enum LockedServices {
         "kernelmanager_helper", "bootinstalld", "erasecontentsettingshelperd", "DumpPanic",
     ]
 
+    // MARK: - Methods
     public static func reason(forProcessNamed name: String) -> Reason? {
         endsSession.contains(name) ? .endsSession : unsafe.contains(name) ? .unsafe : nil
     }

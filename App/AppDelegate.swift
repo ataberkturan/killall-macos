@@ -31,7 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // The first look also reads every launchd property list: about 50 ms, more when the files aren't cached.
             Task { await store.refresh() }
         } catch {
-            Logger(subsystem: "com.ataberkturan.killall-macos", category: "launch")
+            Logger(subsystem: HelperConstants.appIdentifier, category: "launch")
                 .fault("The service catalog could not be read: \(error)")
             NSApp.terminate(nil)
         }

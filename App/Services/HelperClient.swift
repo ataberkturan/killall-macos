@@ -3,7 +3,6 @@ import OSLog
 import RestartCore
 import ServiceControl
 import ServiceManagement
-import Synchronization
 
 /// The app's side of the privileged helper: registers the launch daemon and talks to it over XPC.
 ///
@@ -99,7 +98,9 @@ actor HelperClient: PrivilegedHelper {
     /// exiting just as the message arrived. Either way launchd starts the one in this bundle for the second try.
     private func handshake() async -> Bool {
         for _ in 0..<2 {
-            let theirs: String? = await call(timeout: Self.handshakeTimeout) { [build] helper, reply in helper.handshake(build: build, reply: reply) }
+            let theirs: String? = await call(timeout: Self.handshakeTimeout) { [build] helper, reply in
+                helper.handshake(build: build, reply: reply)
+            }
             if theirs == build { return true }
             dropConnection()
             try? await Task.sleep(for: .milliseconds(500))
@@ -161,39 +162,5 @@ actor HelperClient: PrivilegedHelper {
             guard let helper = proxy as? any HelperProtocol else { return answer.resume(nil) }
             send(helper) { answer.resume($0) }
         }
-    }
-}
-
-/// Resumes a continuation exactly once, whichever of reply, error and timeout arrives first.
-private nonisolated final class SingleAnswer<Value: Sendable>: Sendable {
-    private enum State { case empty, waiting(CheckedContinuation<Value?, Never>), early(Value?), done }
-    private let state = Mutex(State.empty)
-
-    func wait(with continuation: CheckedContinuation<Value?, Never>) {
-        let early: Value?? = state.withLock { state in
-            if case .early(let value) = state {
-                state = .done
-                return .some(value)
-            }
-            state = .waiting(continuation)
-            return nil
-        }
-        if let early { continuation.resume(returning: early) }
-    }
-
-    func resume(_ value: Value?) {
-        let waiting: CheckedContinuation<Value?, Never>? = state.withLock { state in
-            switch state {
-            case .waiting(let continuation):
-                state = .done
-                return continuation
-            case .empty:
-                state = .early(value)
-                return nil
-            case .early, .done:
-                return nil
-            }
-        }
-        waiting?.resume(returning: value)
     }
 }

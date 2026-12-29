@@ -7,8 +7,10 @@ public protocol SignalSender: Sendable {
 }
 
 public struct SystemSignalSender: SignalSender {
+    // MARK: - Initialization
     public init() {}
 
+    // MARK: - Methods
     /// Only `SIGTERM` and `SIGKILL`, and never to a process group (0 or negative), launchd or ourselves.
     static func isPermitted(_ signal: Int32, to pid: pid_t, own: pid_t) -> Bool {
         pid > 1 && pid != own && (signal == SIGTERM || signal == SIGKILL)

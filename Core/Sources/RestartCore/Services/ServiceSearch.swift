@@ -3,8 +3,8 @@ import Foundation
 /// Finds catalog services by name, process name or a described problem.
 public struct ServiceSearch: Sendable {
     // MARK: - Properties
-    public static let catalogLimit = 8
-    public static let otherLimit = 5
+    static let catalogLimit = 8
+    static let otherLimit = 5
     static let queryLimit = 100
 
     private struct Entry: Sendable {

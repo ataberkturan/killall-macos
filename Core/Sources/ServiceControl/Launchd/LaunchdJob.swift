@@ -5,9 +5,11 @@ public enum JobDomain: String, Codable, Hashable, Sendable { case user, system }
 
 /// Names a launchd job of macOS. This is the only thing the app ever sends the helper: the label of a `system` job.
 public struct LaunchdJob: Codable, Hashable, Sendable {
+    // MARK: - Properties
     public let label: String
     public let domain: JobDomain
 
+    // MARK: - Initialization
     public init(label: String, domain: JobDomain) {
         self.label = label
         self.domain = domain
@@ -19,6 +21,7 @@ public enum Relaunch: Equatable, Sendable { case always, onDemand }
 
 /// What this Mac's launchd property list says about a job.
 public struct JobDefinition: Equatable, Sendable {
+    // MARK: - Properties
     public let job: LaunchdJob
     /// Full path of the executable, symlinks resolved, so that it equals what the kernel reports for a process.
     public let program: String
@@ -26,6 +29,7 @@ public struct JobDefinition: Equatable, Sendable {
 
     public var processName: String { (program as NSString).lastPathComponent }
 
+    // MARK: - Initialization
     public init(job: LaunchdJob, program: String, relaunch: Relaunch) {
         self.job = job
         self.program = program

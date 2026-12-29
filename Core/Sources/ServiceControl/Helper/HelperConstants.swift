@@ -5,7 +5,7 @@ import Security
 /// project's `DEVELOPMENT_TEAM`; `HelperConstantsTests` keeps the three equal.
 public enum HelperConstants {
     // MARK: - Properties
-    public static let teamIdentifier = "Y4HWQ789F6"
+    static let teamIdentifier = "Y4HWQ789F6"
     public static let appIdentifier = "com.ataberkturan.killall-macos"
     /// The helper's launchd label, Mach service name, signing identifier and executable name.
     public static let helperIdentifier = "com.ataberkturan.killall-macos.helper"

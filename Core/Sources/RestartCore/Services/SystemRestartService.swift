@@ -11,10 +11,9 @@ public final class SystemRestartService: RestartService {
     // MARK: - Properties
     /// How long a service that launchd keeps alive may take to return. launchd waits out the rest of a 10 second
     /// throttle interval when the service had just been started.
-    public static let returnTimeout: Duration = .seconds(15)
+    static let returnTimeout: Duration = .seconds(15)
     /// How long an on-demand service is watched before the result is "Starts When Needed".
-    public static let onDemandGrace: Duration = .seconds(3)
-    static let pollInterval: Duration = .milliseconds(100)
+    static let onDemandGrace: Duration = .seconds(3)
 
     private let catalog: Catalog
     private let catalogSearch: ServiceSearch
@@ -24,7 +23,7 @@ public final class SystemRestartService: RestartService {
     private let user: uid_t
     private let loadIndex: @Sendable () -> LaunchdJobIndex
     private let fileExists: @Sendable (String) -> Bool
-    private let sleep: @Sendable (Duration) async -> Void
+    private let poll: Poll
     private let state = Mutex(State())
 
     private struct State {
@@ -45,44 +44,17 @@ public final class SystemRestartService: RestartService {
         self.user = user
         loadIndex = index
         self.fileExists = fileExists
-        self.sleep = sleep
+        poll = Poll(sleep: sleep)
     }
 
     // MARK: - Scanning
     public func scan() async -> ServiceSnapshot {
-        let index = jobIndex()
         let helperStatus = await helper.status()
-        let running = Dictionary(grouping: lookup.all(), by: \.path)
-
-        func isRunning(_ definition: JobDefinition) -> Bool {
-            let target = ServiceTarget(definition, user: user)
-            return running[definition.program]?.contains(where: target.matches) ?? false
-        }
-        func availability(of service: Service) -> Availability {
-            let definitions = service.jobs.compactMap(index.definition)
-            let active = definitions.filter(isRunning)
-            if active.isEmpty { return definitions.contains { fileExists($0.program) } ? .notRunning : .missing }
-            return active.contains { $0.job.domain == .system } && helperStatus != .enabled ? .needsHelper : .ready
-        }
-
-        var result: [String: Availability] = [:]
-        for service in catalog.services { result[service.id] = availability(of: service) }
-
-        // Everything else Apple runs through launchd, by process name. A job that shares its executable with a
-        // catalog service belongs to that service and isn't listed twice.
-        let catalogNames = Set(catalog.services.map(\.id))
-        let catalogPrograms = Set(catalog.services.flatMap(\.jobs).compactMap { index.definition(for: $0)?.program })
-        let outside = index.definitions.filter { !catalogNames.contains($0.processName) && !catalogPrograms.contains($0.program) }
-        var others: [Service] = []
-        for (name, definitions) in Dictionary(grouping: outside, by: \.processName) where definitions.contains(where: isRunning) {
-            let risk: RiskLevel = LockedServices.reason(forProcessNamed: name) == nil ? .safe : .locked
-            let service = Service.other(id: name, risk: risk, jobs: definitions.map(\.job))
-            others.append(service)
-            result[name] = availability(of: service)
-        }
-        others.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        let scanner = ServiceScanner(catalog: catalog, index: jobIndex(), processes: lookup.all(), helper: helperStatus,
+                                     user: user, fileExists: fileExists)
+        let others = scanner.others()
         state.withLock { $0.others = others }
-        return ServiceSnapshot(availability: result, helper: helperStatus)
+        return ServiceSnapshot(availability: scanner.availability(of: catalog.services + others), helper: helperStatus)
     }
 
     public func search(_ query: String) -> [Service] {
@@ -137,21 +109,17 @@ public final class SystemRestartService: RestartService {
 
         // What was said above is only a reason. The process table decides.
         let identities = Set(before.map(\.identity))
-        let hasStopped = await wait(for: .seconds(1)) { [lookup] in
-            !before.contains { old in
-                guard let now = lookup.process(pid: old.pid) else { return false }
-                return now.identity == old.identity && !now.isZombie
-            }
-        }
+        let hasStopped = await poll.wait(for: .seconds(1)) { [lookup] in !before.contains(where: lookup.isRunning) }
         guard hasStopped else { return .failed(refusal ?? .didNotStop) }
 
         return await watchForReturn(of: definition, target, after: identities)
     }
 
-    private func watchForReturn(of definition: JobDefinition, _ target: ServiceTarget, after identities: Set<ProcessIdentity>) async -> RestartOutcome {
+    private func watchForReturn(of definition: JobDefinition, _ target: ServiceTarget,
+                                after identities: Set<ProcessIdentity>) async -> RestartOutcome {
         guard definition.relaunch == .always || !identities.isEmpty else { return .startsWhenNeeded }
         let window = definition.relaunch == .always ? Self.returnTimeout : Self.onDemandGrace
-        let hasReturned = await wait(for: window) { [lookup] in
+        let hasReturned = await poll.wait(for: window) { [lookup] in
             lookup.all().contains { target.matches($0) && !identities.contains($0.identity) }
         }
         if hasReturned { return .restarted }
@@ -175,15 +143,5 @@ public final class SystemRestartService: RestartService {
         let index = loadIndex()
         state.withLock { $0.index = index }
         return index
-    }
-
-    private func wait(for timeout: Duration, until condition: @Sendable () -> Bool) async -> Bool {
-        var waited = Duration.zero
-        while true {
-            if condition() { return true }
-            guard waited < timeout, !Task.isCancelled else { return false }
-            await sleep(Self.pollInterval)
-            waited += Self.pollInterval
-        }
     }
 }

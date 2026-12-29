@@ -2,6 +2,7 @@ import Darwin
 
 /// Which processes belong to a job: the ones launchd started from the job's executable, for the right owner.
 public struct ServiceTarget: Hashable, Sendable {
+    // MARK: - Properties
     public enum Owner: Hashable, Sendable {
         /// The agent's copy that belongs to this user. Other people's copies are never touched.
         case user(uid_t)
@@ -12,6 +13,7 @@ public struct ServiceTarget: Hashable, Sendable {
     public let path: String
     public let owner: Owner
 
+    // MARK: - Initialization
     public init(path: String, owner: Owner) {
         self.path = path
         self.owner = owner
@@ -21,6 +23,7 @@ public struct ServiceTarget: Hashable, Sendable {
         self.init(path: definition.program, owner: definition.job.domain == .user ? .user(user) : .system)
     }
 
+    // MARK: - Methods
     /// The full path keeps iOS Simulator copies out, and so does the parent: launchd is PID 1, the Simulator's
     /// `launchd_sim` is not.
     public func matches(_ process: RunningProcess) -> Bool {
