@@ -1,0 +1,125 @@
+# AGENTS.md
+
+Native macOS menu bar app that restarts macOS system services (Dock, Notification
+Center, Bluetooth, Core Audio and so on) from one place. Product scope lives in
+[docs/PRD.md](docs/PRD.md). Read it before adding or changing features.
+
+Status: no Xcode project yet. When it exists, add the exact build, test and run
+commands here, and only commands that have been run successfully.
+
+## Principles
+
+- **One job.** Get a broken service running again in two clicks. A change that makes
+  that path longer is not done.
+- **Never restart the Mac.** The app exists so people don't have to. Never reboot, shut down
+  or log out, and never offer that as a fix. Services whose restart ends the login session
+  (`WindowServer`, `loginwindow`) stay on the locked list.
+- **Menu bar only.** `LSUIElement` is true. No Dock icon, no main window.
+- **Native.** Standard AppKit controls, SF Symbols, system colors and fonts. Follow
+  the Human Interface Guidelines.
+- **Honest results.** Never report a restart as successful without checking it.
+
+## UI: AppKit only
+
+- Do not import SwiftUI or use `NSHostingView`, `MenuBarExtra` or SwiftUI scenes.
+- The app surface is an `NSStatusItem` with an `NSMenu`. Its content is custom `NSView`s set
+  with `NSMenuItem.view`: the search field, large service rows and category tiles.
+- Custom rows need their own selection, keyboard handling and accessibility role, label and
+  press action. Don't call private menu API to highlight items.
+- **Search is the core feature.** Typing must work as
+  soon as the menu opens, and the arrow keys, Return and Esc must work without the mouse.
+  Test any menu change against this.
+- People search by describing a problem ("no sound"), not just by name. Every catalog service
+  needs a description of about four or five words and a problem list. Keep both in
+  [docs/SERVICES.md](docs/SERVICES.md).
+- Search matching lives outside AppKit and is unit tested, including case and
+  diacritic folding.
+- Keep a strong reference to the status item. Its button image is a template image.
+- Build menu contents in `NSMenuDelegate`. Never block the main thread while a menu opens.
+- Menu titles use title-style capitalization. Add an ellipsis only when more input is needed.
+- Unavailable items are disabled, not hidden.
+- UI text, code, comments and docs are in English. Keep user-facing strings localizable.
+
+## Liquid Glass
+
+Everything the app shows must be fully compatible with Liquid Glass. The deployment target is
+macOS 26. Build with the current SDK.
+
+- Let standard AppKit components provide the material. Don't add custom backgrounds,
+  `NSVisualEffectView`, hard-coded colors or fixed control heights.
+- Use `NSGlassEffectView` only when no standard component fits, group several with
+  `NSGlassEffectContainerView`, and never put glass on glass.
+- Never set `UIDesignRequiresCompatibility`.
+- Make the app icon in Icon Composer with separate layers.
+- Check changes in light and dark mode, over light and dark wallpapers, and with Reduce
+  Transparency, Increase Contrast and Reduce Motion.
+
+## Restarting services
+
+- **Send signals; don't use `launchctl kickstart -k`.** Since macOS 14.4 it is not
+  permitted for critical system processes, and Apple recommends `kill` instead
+  ([release notes](https://developer.apple.com/documentation/macos-release-notes/macos-14_4-release-notes#Core-Audio), 123028502).
+- **Match the full executable path, never just the name.** iOS Simulator runtimes run
+  processes with the same names (`geod`, `AccessibilityUIServer`), so `killall <name>`
+  can hit the wrong process.
+- Re-check the PID's path and owner immediately before signalling, because PIDs are reused.
+- Send `SIGTERM` first. Use `SIGKILL` only if the process survives the timeout.
+- Services with `KeepAlive` should return with a new PID. On-demand services may stay
+  stopped until something needs them; that is a success, not a failure.
+- Processes owned by the current user are signalled by the app. Everything else goes
+  through the privileged helper.
+- Never disable, unload or edit an Apple service, and never ask users to turn off SIP.
+
+## Privileged helper
+
+The helper runs as root, so treat every message to it as hostile.
+
+- Register it with `SMAppService.daemon(plistName:)`. Do not use `SMJobBless`,
+  `AuthorizationExecuteWithPrivileges`, or `sudo` through AppleScript.
+- Both XPC sides enforce a code signing requirement.
+- The XPC interface accepts a service identifier, never a PID, path, signal number or
+  shell command. The helper resolves the identifier itself and enforces the locked list.
+- Never run a shell. Keep the helper small and free of third-party dependencies.
+
+## Swift
+
+- Swift 6 language mode with complete concurrency checking. UI code is `@MainActor`.
+- Keep the service catalog, risk rules and process matching free of AppKit so they can
+  be unit tested.
+- Prefer Apple frameworks. Ask before adding a dependency.
+- No force unwraps or `try!` outside tests.
+
+## Documentation
+
+Look up Apple APIs through the Sosumi MCP server before using them; do not rely on
+memory. Check availability against the deployment target. If Sosumi and the SDK disagree,
+the SDK's `.swiftinterface` or header wins.
+
+## Skills
+
+| Task | Skill |
+|---|---|
+| Writing Swift | `write-swift` |
+| Reviewing concurrency | `swift-concurrency-pro` |
+| Writing tests | `swift-testing-pro` |
+| Design review | `apple-design-skill` |
+| VoiceOver and keyboard | `appkit-accessibility-auditor` |
+| Helper and XPC review | `security-audit` |
+| Notarization | `asc-notarization` |
+
+`appkit-interop` and `window-management` assume a SwiftUI app. Use them only as API
+reference; the AppKit-only rule above wins.
+
+## Testing and safety
+
+- Unit tests never signal real processes. Put process listing and signalling behind protocols.
+- **Do not restart a real service on the developer's Mac without asking first.** Name the
+  service and what it will interrupt. Never signal `WindowServer` or `loginwindow`: both
+  end the login session.
+- Before calling a UI change done, open the real menu and run the Liquid Glass checks above.
+- Record what you verified and on which macOS version.
+
+## Git
+
+- Work on a branch, not `main`. Commit or push only when asked.
+- Never commit signing certificates, keys or notarization credentials.
