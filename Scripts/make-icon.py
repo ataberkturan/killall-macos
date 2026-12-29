@@ -87,5 +87,9 @@ design.mkdir(parents=True, exist_ok=True)
 
 # Menu bar glyph: same idea, heavier and with fewer details so it survives at 18 points. Black, used as a template.
 GLYPH = cog(50, 52, 26, 10, 15, 280, [50, 100, 150, 200, 250], 11, 12, 9, 1.35, 1.9) + dot(50, 52, 7)
+# The view box is cropped to the drawing and centered on it, so the glyph is about 17 of its 18 points tall,
+# like the icons next to it.
+SIDE, LEFT, UPPER = 86, 2, 9.5
 for path in (design / "menu-bar.svg", ROOT / "App/Assets.xcassets/MenuBarIcon.imageset/menu-bar.svg"):
-    path.write_text(svg(f'<path d="{GLYPH}"/>', 100))
+    path.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{SIDE}" height="{SIDE}" '
+                    f'viewBox="{LEFT} {UPPER} {SIDE} {SIDE}"><path d="{GLYPH}"/></svg>\n')
