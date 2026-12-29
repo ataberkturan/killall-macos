@@ -11,6 +11,8 @@ class ChoiceView: NSView {
     var onPoint: () -> Void = {}
     var onPress: () -> Void = {}
     var fillColor: NSColor? { nil }
+    /// Outlines the selection where the fill alone is too faint to see.
+    var showsSelectionRing: Bool { false }
     var cornerRadius: CGFloat { 0 }
     override var isFlipped: Bool { true }
     // Runs again when the appearance changes, so the system colors resolve again too.
@@ -27,6 +29,8 @@ class ChoiceView: NSView {
         setAccessibilityLabel(label)
         setAccessibilityHelp(help)
         setAccessibilityEnabled(isEnabled)
+        // The label and help already say everything the icon and texts show.
+        setAccessibilityChildren([])
     }
 
     @available(*, unavailable)
@@ -42,6 +46,8 @@ class ChoiceView: NSView {
         layer?.cornerRadius = cornerRadius
         layer?.cornerCurve = .continuous
         layer?.backgroundColor = fillColor?.cgColor
+        layer?.borderWidth = showsSelectionRing && isSelected ? 2 : 0
+        layer?.borderColor = NSColor.controlAccentColor.cgColor
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? { super.hitTest(point) == nil ? nil : self }

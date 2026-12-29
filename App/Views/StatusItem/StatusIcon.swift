@@ -29,6 +29,7 @@ final class StatusIcon {
         animation?.cancel()
         button?.image = idleImage
         describe(text)
+        announce(text)
         guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
             button?.alphaValue = 0.5
             return
@@ -53,8 +54,7 @@ final class StatusIcon {
         check?.isTemplate = true
         button?.image = check
         describe(text)
-        NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
-                             userInfo: [.announcement: text, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+        announce(text)
         animation = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1.5))
             if !Task.isCancelled { self?.showIdle() }

@@ -95,6 +95,29 @@ struct MenuStateTests {
         #expect(menu.selection == 19)
     }
 
+    /// The menu's standard items come after the last choice, so the caller has to know when to go on to them.
+    @Test mutating func movingDownPastTheLastChoiceIsReported() {
+        menu.setQuery("no sound")
+        #expect(menu.move(.down) == true)
+        #expect(menu.move(.down) == false)
+        #expect(menu.move(.next) == false)
+        #expect(menu.selection == 1)
+        menu.reset()
+        menu.select(17)
+        #expect(menu.move(.down) == false)
+        menu.setQuery("xyzzy")
+        #expect(menu.move(.down) == false)
+    }
+
+    @Test mutating func tabVisitsEveryChoiceInOrder() {
+        for expected in 0..<20 {
+            #expect(menu.move(.next) == true)
+            #expect(menu.selection == expected)
+        }
+        #expect(menu.move(.previous) == true)
+        #expect(menu.selection == 18)
+    }
+
     @Test mutating func resetStartsOver() {
         menu.setQuery("no sound")
         menu.reset()

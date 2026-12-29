@@ -15,7 +15,12 @@ final class MenuContentView: NSView {
     override var isFlipped: Bool { true }
 
     // MARK: - Initialization
-    init() { super.init(frame: NSRect(x: 0, y: 0, width: Self.width, height: 10)) }
+    init() {
+        super.init(frame: NSRect(x: 0, y: 0, width: Self.width, height: 10))
+        setAccessibilityElement(true)
+        setAccessibilityRole(.list)
+        setAccessibilityLabel(String(localized: "Services"))
+    }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
@@ -66,15 +71,15 @@ final class MenuContentView: NSView {
 
     func select(_ index: Int?) {
         for (position, view) in choiceViews.enumerated() { view.isSelected = position == index }
+        setAccessibilitySelectedChildren(choiceViews.filter(\.isSelected))
     }
 
-    /// The keyboard stays in the search field, so VoiceOver has to be told what the arrow keys selected.
-    func announceSelection() {
-        guard let view = choiceViews.first(where: \.isSelected) else { return }
+    /// The keyboard stays in the search field, so VoiceOver has to be told what is selected in the list.
+    func announceSelection(after introduction: String? = nil) {
         NSAccessibility.post(element: self, notification: .selectedChildrenChanged)
-        let text = [view.accessibilityLabel(), view.accessibilityHelp()].compactMap(\.self).joined(separator: ", ")
-        NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
-                             userInfo: [.announcement: text, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+        let view = choiceViews.first(where: \.isSelected)
+        let parts = [introduction, view?.accessibilityLabel(), view?.accessibilityHelp()].compactMap(\.self)
+        if !parts.isEmpty { announce(parts.joined(separator: ", ")) }
     }
 
     // MARK: - Layout
@@ -98,7 +103,7 @@ final class MenuContentView: NSView {
     }
 
     private func addHeader(_ title: String) {
-        let label = NSTextField.menuLabel(title, size: 12, weight: .semibold, color: .secondaryLabelColor)
+        let label = NSTextField.menuLabel(title, size: 12, weight: .semibold, color: .menuSecondaryText)
         label.setAccessibilityElement(true)
         label.frame = NSRect(x: Self.inset + 10, y: nextY + 9, width: contentWidth - 20, height: 16)
         addSubview(label)
@@ -113,7 +118,7 @@ final class MenuContentView: NSView {
     }
 
     private func addNoResults() {
-        let label = NSTextField.menuLabel(String(localized: "No Results"), size: 13, color: .secondaryLabelColor)
+        let label = NSTextField.menuLabel(String(localized: "No Results"), size: 13, color: .menuSecondaryText)
         label.alignment = .center
         label.setAccessibilityElement(true)
         label.frame = NSRect(x: Self.inset, y: nextY + 24, width: contentWidth, height: 18)

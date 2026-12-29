@@ -1,6 +1,6 @@
 import AppKit
 
-let app = NSApplication.shared
+let app = MenuApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate
 app.run()

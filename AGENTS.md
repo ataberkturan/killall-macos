@@ -52,6 +52,9 @@ parts (`@Environment`, `body`, style protocols) don't apply here.
 - Do not import SwiftUI or use `NSHostingView`, `MenuBarExtra` or SwiftUI scenes.
 - The app surface is an `NSStatusItem` with an `NSMenu`. Its content is custom `NSView`s set
   with `NSMenuItem.view`: the search field, large service rows and category tiles.
+- The open menu takes arrow keys, Tab, Return and Esc before any view in it. `MenuApplication` passes them
+  to `StatusItemController+Keyboard` first. Test keys with queued `NSEvent`s or a real keyboard: calling
+  the field's delegate directly skips the menu and hides bugs.
 - Custom rows need their own selection, keyboard handling and accessibility role, label and
   press action. Don't call private menu API to highlight items.
 - **Search is the core feature.** Typing must work as

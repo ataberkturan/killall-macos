@@ -6,7 +6,8 @@ public enum MenuChoice: Hashable, Sendable {
 
 public enum MenuScreen: Equatable, Sendable { case home, category(ServiceCategory), results(String) }
 
-public enum MenuMove: Sendable { case up, down, left, right }
+/// `next` and `previous` visit every choice in order. The others follow the layout.
+public enum MenuMove: Sendable { case up, down, left, right, next, previous }
 
 /// The menu's own state: which screen it shows and what is selected. It lives here rather than next to the
 /// view so that it can be tested without AppKit. State of the services belongs to `RestartStore`.
@@ -57,29 +58,37 @@ public struct MenuState: Sendable {
         selection = index.flatMap { choices.indices.contains($0) ? $0 : nil }
     }
 
-    public mutating func move(_ move: MenuMove) {
-        guard !choices.isEmpty else { return }
+    /// Returns false when there is nothing to select in that direction.
+    @discardableResult
+    public mutating func move(_ move: MenuMove) -> Bool {
+        guard !choices.isEmpty else { return false }
         guard let current = selection else {
-            if move == .down { selection = 0 }
-            return
+            guard move == .down || move == .next else { return false }
+            selection = 0
+            return true
         }
         let firstTile = choices.firstIndex { if case .category = $0 { true } else { false } }
         let target: Int
-        if let firstTile, current >= firstTile {
+        if move == .next || move == .previous {
+            target = move == .next ? current + 1 : current - 1
+        } else if let firstTile, current >= firstTile {
             target = switch move {
             case .left: current == firstTile ? current : current - 1
-            case .right: current + 1
+            case .right, .next: current + 1
             case .down: current + Self.tileColumns
+            case .previous: current - 1
             case .up: current - Self.tileColumns < firstTile ? firstTile - 1 : current - Self.tileColumns
             }
         } else {
             target = switch move {
             case .left, .right: current
-            case .down: current + 1
-            case .up: current - 1
+            case .down, .next: current + 1
+            case .up, .previous: current - 1
             }
         }
-        if choices.indices.contains(target) { selection = target }
+        guard target != current, choices.indices.contains(target) else { return false }
+        selection = target
+        return true
     }
 
     /// Goes one step back. Returns true when there is nothing left to go back from and the menu should close.

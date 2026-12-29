@@ -54,7 +54,7 @@ final class ServiceRow: ChoiceView {
     private func updateColors() {
         let selected = NSColor.alternateSelectedControlTextColor
         name.textColor = isSelected ? selected : content.isDimmed ? .disabledControlTextColor : .labelColor
-        subtitle.textColor = isSelected ? selected : .secondaryLabelColor
+        subtitle.textColor = isSelected ? selected : .menuSecondaryText
         trailingLabel.textColor = subtitle.textColor
         trailingImage.contentTintColor = subtitle.textColor
         // Only a row that can restart something offers the restart symbol.

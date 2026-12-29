@@ -169,8 +169,26 @@ colored icon at a reduced alpha, since a custom icon has no system disabled appe
 
 ### Tile states
 
-Ready uses `quaternarySystemFill`; selected uses `secondarySystemFill`. Tiles are never
-disabled: a category always opens.
+Ready uses `quaternarySystemFill`; selected uses `secondarySystemFill` and a 2-point
+`controlAccentColor` outline, because the fill alone differs from its neighbors by only 1.4:1. The
+category header's selection has the same outline. Tiles are never disabled: a category always opens.
+
+### Keyboard
+
+| Key | Does |
+|---|---|
+| Letters, Space | Always go to the search field, even after the pointer crossed a row |
+| Up, Down | Move by row; Down after the last choice goes to Open at Login, About and Quit, Up comes back |
+| Left, Right | Move between tiles; elsewhere they move the insertion point |
+| Tab, Shift-Tab | Next and previous choice |
+| Return | Activates the selection |
+| Esc | One step back, then closes the menu |
+
+### VoiceOver
+
+Each row and tile is one button whose label is its name and whose help is its description and state.
+The app announces the selection after an arrow key, the number of results after typing stops, the
+category after it opens, and the start and result of a restart.
 
 ## Menu bar icon
 
@@ -220,6 +238,9 @@ Light mode is the same layout with system colors resolved for the light appearan
 draws home and results. Nothing is designed separately for Reduce Transparency or Increase
 Contrast: standard components and system colors handle both, and the Liquid Glass checks in
 AGENTS.md verify it.
+
+Descriptions and headers use `labelColor` at 75%, because `secondaryLabelColor` measured 3.6:1 on a dark
+menu. With Increase Contrast they use `labelColor`.
 
 Category icon colors are the system colors listed in Task 6 of the first plan
 (`NSColor.systemBlue` and so on), with white symbols.

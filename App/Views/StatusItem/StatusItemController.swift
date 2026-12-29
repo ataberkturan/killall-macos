@@ -10,6 +10,9 @@ final class StatusItemController: NSObject {
     let searchRow = SearchFieldView()
     let content = MenuContentView()
     var menuState: MenuState
+    var searchAnnouncement: Task<Void, Never>?
+    /// True while the menu's own Down key carries the highlight past the content. See `goDown`.
+    var isGoingToStandardItems = false
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let openAtLogin = NSMenuItem()
 
@@ -31,15 +34,19 @@ final class StatusItemController: NSObject {
     // MARK: - Methods
     func showContent() { content.show(menuState, store: store) }
 
+    func announceHome() { announce(String(localized: "Favorites and Categories")) }
+
     func activate(_ choice: MenuChoice) {
         guard store.isEnabled(choice) else { return }
         switch choice {
         case .category(let category):
             menuState.open(category)
             showContent()
+            content.announceSelection(after: category.style.fullName)
         case .back:
             menuState.goBack()
             showContent()
+            announceHome()
         case .service(let service):
             closeMenu { $0.choose(service) }
         case .restartAll(let category):
@@ -100,6 +107,12 @@ extension StatusItemController: NSMenuDelegate {
         searchRow.field.stringValue = ""
         menuState.reset()
         store.refresh()
+        isGoingToStandardItems = false
         showContent()
+        (NSApp as? MenuApplication)?.onMenuKeyDown = { [weak self] in self?.handleKey($0) ?? false }
     }
+
+    func menuDidClose(_ menu: NSMenu) { (NSApp as? MenuApplication)?.onMenuKeyDown = nil }
+
+    func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) { keepKeyboardInSearch(whileHighlighting: item) }
 }

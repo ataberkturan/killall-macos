@@ -6,6 +6,7 @@ final class CategoryTile: ChoiceView {
 
     private let icon: IconView
     private let name: NSTextField
+    override var showsSelectionRing: Bool { true }
     override var cornerRadius: CGFloat { 14 }
     override var fillColor: NSColor? { isSelected ? .secondarySystemFill : .quaternarySystemFill }
 
