@@ -3,6 +3,10 @@ import RestartCore
 
 /// The app's alerts. The system draws them; only the words are ours.
 enum RestartAlerts {
+    // MARK: - Properties
+    /// Called with true before an alert opens and with false once it has closed. The menu stays shut in between.
+    static var onPresent: (Bool) -> Void = { _ in }
+
     // MARK: - Methods
     static func confirm(_ service: Service) async -> Bool {
         let text = service.interruption ?? String(localized: "This is a background macOS service. Restarting it may interrupt what depends on it.")
@@ -48,19 +52,49 @@ enum RestartAlerts {
 
     /// Runs the alert from the run loop, not from the calling task. A modal alert inside a main-actor task holds up
     /// every other one, and with it a Restart All that is still going on.
+    ///
+    /// The default mode doesn't run while a menu or another alert is open, so an alert waits for either to close.
     @discardableResult
     private static func run(title: String, text: String, buttons: [String]) async -> NSApplication.ModalResponse {
         await withCheckedContinuation { continuation in
-            RunLoop.main.perform(inModes: [.common]) {
+            RunLoop.main.perform(inModes: [.default]) {
                 MainActor.assumeIsolated {
                     let alert = NSAlert()
                     alert.messageText = title
                     alert.informativeText = text
                     buttons.forEach { alert.addButton(withTitle: $0) }
-                    NSApp.activate()
-                    continuation.resume(returning: alert.runModal())
+                    let escape = closeOnEscape(alert)
+                    let previous = NSApp.isActive ? nil : NSWorkspace.shared.frontmostApplication
+                    onPresent(true)
+                    // Runs once the alert is on screen. Before that macOS doesn't let the app come forward.
+                    RunLoop.main.perform(inModes: [.modalPanel]) { MainActor.assumeIsolated { bringForward() } }
+                    let response = alert.runModal()
+                    onPresent(false)
+                    if NSApp.isActive, let previous { giveBack(to: previous) }
+                    escape.map(NSEvent.removeMonitor)
+                    continuation.resume(returning: response)
                 }
             }
+        }
+    }
+
+    /// `activate()` is only a request, and macOS turns it down while another app is in front. The alert would then
+    /// be on screen while Return and Esc still go to that app.
+    static func bringForward() { NSApp.activate(ignoringOtherApps: true) }
+
+    /// The app has no window to stay in front for, so the person goes on typing where they were.
+    private static func giveBack(to previous: NSRunningApplication) {
+        NSApp.yieldActivation(to: previous)
+        previous.activate(from: .current)
+    }
+
+    /// Esc presses the last button, which never does anything but close the alert. AppKit gives Esc only to a button
+    /// titled "Cancel", and a lone OK already uses its one key equivalent for Return.
+    private static func closeOnEscape(_ alert: NSAlert) -> Any? {
+        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard event.charactersIgnoringModifiers == "\u{1b}", event.window === alert.window else { return event }
+            alert.buttons.last?.performClick(nil)
+            return nil
         }
     }
 }

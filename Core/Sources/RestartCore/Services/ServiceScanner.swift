@@ -39,7 +39,7 @@ struct ServiceScanner {
         let programs = Set(catalog.services.flatMap(\.jobs).compactMap { index.definition(for: $0)?.program })
         let outside = index.definitions.filter { !names.contains($0.processName) && !programs.contains($0.program) }
         return Dictionary(grouping: outside, by: \.processName)
-            .filter { $0.value.contains(where: isRunning) }
+            .filter { $0.value.contains { isRunning($0) || isLockedAndRunning($0) } }
             .map { name, definitions in
                 let own = definitions.filter { $0.job.domain == .user && isRunning($0) }.map(\.job)
                 let isLocked = LockedServices.reason(forProcessNamed: name) != nil || own.isEmpty
@@ -58,5 +58,12 @@ struct ServiceScanner {
     private func isRunning(_ definition: JobDefinition) -> Bool {
         let target = ServiceTarget(definition, user: user)
         return processesByPath[definition.program]?.contains(where: target.matches) ?? false
+    }
+
+    /// `loginwindow` is a daemon that runs as the person who is logged in, so `ServiceTarget` doesn't match it.
+    /// That rule also decides what may be signalled and stays strict. This one only lists what nobody can restart.
+    private func isLockedAndRunning(_ definition: JobDefinition) -> Bool {
+        guard LockedServices.reason(forProcessNamed: definition.processName) != nil else { return false }
+        return processesByPath[definition.program]?.contains { $0.parent == 1 && !$0.isZombie } ?? false
     }
 }

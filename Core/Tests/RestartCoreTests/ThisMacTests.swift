@@ -8,10 +8,14 @@ import Testing
 /// A failure after a macOS update means the catalog needs `Scripts/make-catalog.py` run again.
 struct ThisMacTests {
     static let index = LaunchdJobIndex()
+    /// Catalog services that this macOS version doesn't have. The menu shows them as "Not available on this Mac".
+    static var absent: Set<String> {
+        if #available(macOS 27, *) { [] } else { ["MenuBarAgent"] }
+    }
 
     @Test func everyCatalogJobExistsOnThisMac() throws {
         let catalog = try Catalog.bundled()
-        for service in catalog.services {
+        for service in catalog.services where !Self.absent.contains(service.id) {
             #expect(!service.jobs.isEmpty, "\(service.id)")
             for job in service.jobs {
                 let definition = Self.index.definition(for: job)
@@ -36,10 +40,11 @@ struct ThisMacTests {
         let snapshot = await backend.scan()
         #expect(snapshot.availability["Dock"] == .ready)
         #expect(snapshot.availability["coreaudiod"] == .needsHelper)
-        #expect(!snapshot.availability.values.contains(.missing))
+        #expect(Set(snapshot.availability.filter { $0.value == .missing }.keys) == Self.absent)
         // Roughly 200 running services outside the catalog on macOS 27.0.1.
         #expect(snapshot.availability.count > catalog.services.count + 50)
         #expect(backend.search("WindowServer").first?.risk == .locked)
+        #expect(backend.search("loginwindow").first?.risk == .locked)
     }
 }
 
