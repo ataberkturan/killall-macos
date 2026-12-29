@@ -31,6 +31,9 @@ struct ServiceScanner {
 
     /// Everything else Apple runs through launchd, by process name. A job that shares its executable with a
     /// catalog service belongs to that service and isn't listed twice.
+    ///
+    /// Only the user's own copies can be restarted. The helper stops nothing outside `AllowedSystemJobs`, so a
+    /// daemon is listed as locked.
     func others() -> [Service] {
         let names = Set(catalog.services.map(\.id))
         let programs = Set(catalog.services.flatMap(\.jobs).compactMap { index.definition(for: $0)?.program })
@@ -38,8 +41,9 @@ struct ServiceScanner {
         return Dictionary(grouping: outside, by: \.processName)
             .filter { $0.value.contains(where: isRunning) }
             .map { name, definitions in
-                let risk: RiskLevel = LockedServices.reason(forProcessNamed: name) == nil ? .safe : .locked
-                return Service.other(id: name, risk: risk, jobs: definitions.map(\.job))
+                let own = definitions.filter { $0.job.domain == .user && isRunning($0) }.map(\.job)
+                let isLocked = LockedServices.reason(forProcessNamed: name) != nil || own.isEmpty
+                return Service.other(id: name, risk: isLocked ? .locked : .safe, jobs: isLocked ? definitions.map(\.job) : own)
             }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }

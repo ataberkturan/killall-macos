@@ -14,4 +14,5 @@ open build/Build/Products/Debug/KillallMac.app
 Your own services restart right away. System services, such as Audio and Bluetooth, need a signed build and a
 one-time approval by an administrator in System Settings › General › Login Items & Extensions.
 
-[Product requirements](docs/PRD.md) · [What has been tried on a real Mac](docs/COMPATIBILITY.md)
+[Product requirements](docs/PRD.md) · [What has been tried on a real Mac](docs/COMPATIBILITY.md) ·
+[Security](SECURITY.md)

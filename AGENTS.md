@@ -17,8 +17,8 @@ open build/Build/Products/Debug/KillallMac.app
 
 Without the team's certificate, add `CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=` to the `xcodebuild` command.
 
-`Scripts/make-catalog.py` regenerates `Catalog.json` from `docs/SERVICES.md` and this Mac's launchd property
-lists, so run it on the newest supported macOS;
+`Scripts/make-catalog.py` regenerates `Catalog.json` and the helper's `AllowedSystemJobs.swift` from
+`docs/SERVICES.md` and this Mac's launchd property lists, so run it on the newest supported macOS;
 `Scripts/make-icon.py` regenerates the app icon and the menu bar glyph.
 
 ## Principles
@@ -121,8 +121,12 @@ The helper runs as root, so treat every message to it as hostile.
 - Register it with `SMAppService.daemon(plistName:)`. Do not use `SMJobBless`,
   `AuthorizationExecuteWithPrivileges`, or `sudo` through AppleScript.
 - Both XPC sides enforce a code signing requirement.
-- The XPC interface accepts one string, the launchd label of a system job Apple ships. Never a PID, path,
+- The XPC interface accepts one string, the launchd label of a system job. Never a PID, path,
   signal number or shell command. The helper resolves the label itself and enforces `LockedServices`.
+- The helper stops only the labels in `AllowedSystemJobs`, the catalog's system jobs. `Scripts/make-catalog.py`
+  writes that file; a test keeps it equal to `Catalog.json`. Never turn it back into a list of what is refused:
+  anyone on the Mac can use the helper once an administrator has approved it.
+- The helper logs only labels it has looked up, never a client's raw text.
 - The team identifier is in `HelperConstants`, `Support/…helper.plist` and the project. Tests keep them equal.
 - An ad hoc build never registers the helper and says so. Never relax a signature check to make a build work.
 - Never run a shell. Keep the helper small and free of third-party dependencies.

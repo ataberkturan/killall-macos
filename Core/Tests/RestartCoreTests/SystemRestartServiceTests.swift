@@ -40,7 +40,9 @@ struct SystemRestartServiceTests {
 
     private func make(helper status: HelperStatus = .enabled, reply: FakeHelper.Mode = .real, missing: Set<String> = []) -> SystemRestartService {
         let index = index
-        let handler = HelperRequestHandler(stopper: ServiceStopper(system)) { index }
+        // mds_stores stands in for a catalog service with two labels and one executable, as softwareupdated is.
+        let allowed = AllowedSystemJobs.labels.union(["com.apple.metadata.mds.index", "com.apple.metadata.mds.index.readonly"])
+        let handler = HelperRequestHandler(stopper: ServiceStopper(system), allowed: allowed) { index }
         return SystemRestartService(catalog: catalog, lookup: system, stopper: ServiceStopper(system),
                                     helper: FakeHelper(status: status, mode: reply, handler: handler), user: 501,
                                     index: { index }, fileExists: { !missing.contains($0) }, sleep: { [system] in system.sleep($0) })
@@ -94,6 +96,7 @@ struct SystemRestartServiceTests {
         system.add(syncPath, pid: 40)
         system.add(windowServerPath, pid: 41, uid: 88)
         system.add(prefsPath, pid: 42, uid: 0)
+        system.add(storesPath, pid: 43, uid: 0)
         let backend = make()
         #expect(backend.search("syncdef").isEmpty)
         let snapshot = await backend.scan()
@@ -103,6 +106,8 @@ struct SystemRestartServiceTests {
         #expect(found.first?.jobs == [LaunchdJob(label: "com.apple.syncdefaultsd", domain: .user)])
         #expect(snapshot.availability["syncdefaultsd"] == .ready)
         #expect(backend.search("windowserver").first?.risk == .locked)
+        // A daemon outside the catalog is shown, but the helper would refuse it, so it is locked.
+        #expect(backend.search("mds_stores").first { $0.id == "mds_stores" }?.risk == .locked)
         // The twin job runs cfprefsd, which the catalog already has.
         #expect(backend.search("cfprefsd").map(\.id) == ["cfprefsd"])
     }
