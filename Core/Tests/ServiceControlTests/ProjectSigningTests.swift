@@ -16,6 +16,11 @@ struct ProjectSigningTests {
         let helper = configurations.filter { $0.contains("PRODUCT_BUNDLE_IDENTIFIER = \"\(HelperConstants.helperIdentifier)\";") }
         #expect(helper.count == 2)
         #expect(helper.allSatisfy { $0.contains("CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;") })
+        // A release helper accepts only a Developer ID client without `get-task-allow`.
+        let releases = configurations.filter { $0.contains("PRODUCT_BUNDLE_IDENTIFIER") && $0.contains("name = Release;") }
+        #expect(releases.count == 2)
+        #expect(releases.allSatisfy { $0.contains("CODE_SIGN_IDENTITY = \"Developer ID Application\";") })
+        #expect(releases.allSatisfy { $0.contains("CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;") })
         // The handshake compares builds, so app and helper must inherit one version from the project.
         let versions = configurations.filter { $0.contains("CURRENT_PROJECT_VERSION") }
         #expect(versions.count == 2)
