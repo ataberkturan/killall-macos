@@ -18,6 +18,9 @@ final class OnboardingWindowController: NSObject {
     private var approvalWatch: Task<Void, Never>?
     /// Someone went to System Settings while the approval page was open, with its button or by themselves.
     private var isInSystemSettings = false
+    /// One renewal for each visit to System Settings. Clicking the window again must not take the helper out of the list
+    /// while someone is looking for its switch.
+    private var needsRenewal = false
     private var preview: MenuPreviewView?
     private var hasPlayedPreview = false
 
@@ -88,9 +91,9 @@ final class OnboardingWindowController: NSObject {
         pageView = page
         window.contentView = page
         window.ignoreRepeatedInput()
-        // Return already presses the main button, so it needs no focus ring. Tab starts with it, and the window works out
-        // the order by itself only for the first page.
-        window.initialFirstResponder = page.primaryButton
+        // Return already presses the main button, so it needs no focus ring. Tab starts with the control after this view,
+        // the topmost one. The window works out the order by itself only for the first page.
+        window.initialFirstResponder = page
         window.recalculateKeyViewLoop()
         window.makeFirstResponder(nil)
         NSAccessibility.post(element: window, notification: .layoutChanged, userInfo: [.uiElements: [page.title]])
@@ -163,10 +166,14 @@ final class OnboardingWindowController: NSObject {
     /// Someone is back from System Settings and the approval still isn't there. Either the switch is off, or macOS hasn't
     /// applied it to the helper. The two look the same from here, and renewing is harmless in the first case.
     private func renewIfWaiting() {
-        guard isInSystemSettings, state?.page == .approval, state?.request == .waiting else { return }
+        guard needsRenewal, state?.page == .approval, state?.request == .waiting else { return }
+        needsRenewal = false
+        // The button would open System Settings again, although the switch may be on already.
+        pageView?.primaryButton.isEnabled = false
         Task {
             await store.renewHelperRegistration()
-            update { $0.helperChanged(to: $1) }
+            pageView?.primaryButton.isEnabled = true
+            update { $0.requestEnded(helper: $1) }
         }
     }
 
@@ -176,7 +183,9 @@ final class OnboardingWindowController: NSObject {
     }
 
     @objc private func appActivated(_ notification: Notification) {
-        if state?.page == .approval, isAboutSystemSettings(notification) { isInSystemSettings = true }
+        guard state?.page == .approval, isAboutSystemSettings(notification) else { return }
+        isInSystemSettings = true
+        needsRenewal = true
     }
 
     @objc private func appQuit(_ notification: Notification) {
@@ -240,6 +249,7 @@ extension OnboardingWindowController: NSWindowDelegate {
         stopWatching()
         preview?.stop()
         isInSystemSettings = false
+        needsRenewal = false
         state = nil
         NSApp.giveFocusBack()
     }

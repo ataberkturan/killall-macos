@@ -28,9 +28,9 @@ extension OnboardingPageView.Content {
         .init(picture: systemServices(), title: String(localized: "Allow System Services"),
               subtitle: String(localized: "To restart services like Audio, Bluetooth and Wi-Fi, \(appName) needs an administrator’s approval once."),
               rows: [
-                OnboardingRow(symbol: "1.circle.fill", title: String(localized: "Open System Settings")),
-                OnboardingRow(symbol: "2.circle.fill", title: String(localized: "Turn on \(appName)")),
-                OnboardingRow(symbol: "3.circle.fill", title: String(localized: "Confirm if macOS asks for a password")),
+                OnboardingRow(step: 1, title: String(localized: "Open System Settings")),
+                OnboardingRow(step: 2, title: String(localized: "Turn on \(appName)")),
+                OnboardingRow(step: 3, title: String(localized: "Confirm if macOS asks for a password")),
               ],
               status: Status(request),
               primary: String(localized: "Open System Settings"), secondary: String(localized: "Not Now"))
@@ -51,10 +51,8 @@ extension OnboardingPageView.Content {
 
     // MARK: - Pictures
     private static func appIcon() -> NSView {
-        let view = NSImageView()
-        view.image = NSApp.applicationIconImage
+        let view = NSImageView.decoration(NSApp.applicationIconImage)
         view.imageScaling = .scaleProportionallyUpOrDown
-        view.setAccessibilityElement(false)
         view.widthAnchor.constraint(equalToConstant: 96).isActive = true
         view.heightAnchor.constraint(equalToConstant: 96).isActive = true
         return view
@@ -69,7 +67,7 @@ extension OnboardingPageView.Content {
         }
         let stack = NSStackView(views: icons)
         stack.spacing = 12
-        stack.setAccessibilityHidden(true)
+        stack.setAccessibilityChildren([])
         return stack
     }
 }

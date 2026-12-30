@@ -45,7 +45,8 @@ final class MenuPreviewView: NSView {
         }
         rows.first?.isSelected = true
         ([menu, glyph, field] + rows).forEach(addSubview)
-        setAccessibilityHidden(true)
+        // The sentence below says what it shows. Its rows would look like buttons to VoiceOver and do nothing.
+        setAccessibilityChildren([])
         showFinished()
     }
 

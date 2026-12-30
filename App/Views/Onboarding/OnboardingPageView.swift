@@ -66,8 +66,8 @@ final class OnboardingPageView: NSView {
 
         footer.orientation = .vertical
         footer.spacing = 14
-        content.checkbox.map(footer.addArrangedSubview)
         content.status.map(show)
+        content.checkbox.map(footer.addArrangedSubview)
 
         primaryButton.target = self
         primaryButton.tintProminence = .primary
@@ -79,9 +79,7 @@ final class OnboardingPageView: NSView {
             button.controlSize = .extraLarge
         }
         // Keeps its place when a page has no second button, so the main one is always in the same spot.
-        secondaryButton.alphaValue = content.secondary == nil ? 0 : 1
-        secondaryButton.isEnabled = content.secondary != nil
-        secondaryButton.setAccessibilityHidden(content.secondary == nil)
+        secondaryButton.isHidden = content.secondary == nil
 
         for view in [header, body, footer, primaryButton, secondaryButton] {
             view.translatesAutoresizingMaskIntoConstraints = false
@@ -118,6 +116,8 @@ final class OnboardingPageView: NSView {
         let view = Self.makeStatusView(status)
         footer.insertArrangedSubview(view, at: 0)
         statusView = view
+        // The old one was part of the Tab order, which ends where it was taken out.
+        window?.recalculateKeyViewLoop()
     }
 
     @objc private func pressPrimary() { onPrimary() }
@@ -129,16 +129,16 @@ final class OnboardingPageView: NSView {
         case .note:
             mark = nil
         case .done:
-            let check = NSImageView()
-            check.image = NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil)
+            let check = NSImageView.decoration(NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil))
             check.contentTintColor = .systemGreen
-            check.setAccessibilityElement(false)
             mark = check
         case .waiting:
             let spinner = NSProgressIndicator()
             spinner.style = .spinning
             spinner.controlSize = .small
             spinner.startAnimation(nil)
+            // The text beside it says the same.
+            spinner.setAccessibilityElement(false)
             mark = spinner
         }
         let label = NSTextField(wrappingLabelWithString: status.text)

@@ -3,13 +3,15 @@ import AppKit
 /// A symbol with a short heading, and sometimes one sentence below it.
 final class OnboardingRow: NSStackView {
     // MARK: - Initialization
-    init(symbol: String, title: String, text: String? = nil) {
+    /// One step of several. The number is white in every appearance; a plain filled symbol would show the window through it.
+    convenience init(step: Int, title: String) {
+        self.init(symbol: "\(step).circle.fill", colors: [.white, .controlAccentColor], title: title)
+    }
+
+    init(symbol: String, colors: [NSColor] = [.controlAccentColor], title: String, text: String? = nil) {
         super.init(frame: .zero)
-        let image = NSImageView()
-        image.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-        image.symbolConfiguration = .init(pointSize: 26, weight: .regular)
-        image.contentTintColor = .controlAccentColor
-        image.setAccessibilityElement(false)
+        let image = NSImageView.decoration(NSImage(systemSymbolName: symbol, accessibilityDescription: nil))
+        image.symbolConfiguration = .init(pointSize: 26, weight: .regular).applying(.init(paletteColors: colors))
         image.widthAnchor.constraint(equalToConstant: 40).isActive = true
 
         let heading = NSTextField(wrappingLabelWithString: title)

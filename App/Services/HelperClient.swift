@@ -30,7 +30,9 @@ actor HelperClient: PrivilegedHelper {
     private var connectionNumber = 0
     /// Registering again can cost the administrator's approval, so it is tried once per launch.
     private var hasRepaired = false
-    private var isRenewing = false
+    /// What `status()` says while the helper is being registered anew. In between, macOS says "not registered", and an
+    /// approval page or a menu row would take that for the truth.
+    private var statusWhileRenewing: HelperStatus?
     /// macOS turned the last registration down, so launchd may not have the helper even when the status is "enabled".
     private var wasRefused = false
     /// Shared by requests that overlap, so that one can't drop the connection another is waiting on.
@@ -40,8 +42,7 @@ actor HelperClient: PrivilegedHelper {
     // MARK: - PrivilegedHelper
     func status() -> HelperStatus {
         guard isSupportedBuild else { return .unsupportedBuild }
-        // In between, macOS says "not registered" and then "enabled" before launchd has the helper.
-        return isRenewing ? .requiresApproval : currentStatus()
+        return statusWhileRenewing ?? currentStatus()
     }
 
     private func currentStatus() -> HelperStatus {
@@ -58,17 +59,15 @@ actor HelperClient: PrivilegedHelper {
 
     func register() {
         // The renewal registers by itself, and a request in between would start its wait again.
-        guard isSupportedBuild, !isRenewing else { return }
+        guard isSupportedBuild, statusWhileRenewing == nil else { return }
         registerDaemon()
     }
 
     /// When the switch in System Settings was turned off and on again, macOS 27.0.1 keeps refusing the helper: it allows
     /// the helper's own record, but still answers `requiresApproval`. Registering anew clears that.
     func renewRegistration() async {
-        guard isSupportedBuild, !isRenewing else { return }
-        isRenewing = true
-        defer { isRenewing = false }
-        await registerAnew()
+        guard isSupportedBuild else { return }
+        await registerAnew(showing: .requiresApproval)
     }
 
     func openSettings() {
@@ -111,8 +110,8 @@ actor HelperClient: PrivilegedHelper {
         guard !hasRepaired, stopsInFlight == 0 else { return false }
         hasRepaired = true
         log.notice("The helper didn't answer with this build. Registering it again.")
-        await registerAnew()
-        guard currentStatus() == .enabled else { return false }
+        await registerAnew(showing: .enabled)
+        guard status() == .enabled else { return false }
         return await handshake()
     }
 
@@ -133,7 +132,10 @@ actor HelperClient: PrivilegedHelper {
     /// macOS answers `unregister()` at once but applies it about half a second after the last request. Until then it
     /// refuses to register the helper, and every further request starts that wait again. So this leaves it alone for a
     /// second. While the switch is off this ends with `requiresApproval`.
-    private func registerAnew() async {
+    private func registerAnew(showing status: HelperStatus) async {
+        guard statusWhileRenewing == nil else { return }
+        statusWhileRenewing = status
+        defer { statusWhileRenewing = nil }
         dropConnection()
         for _ in 0..<3 {
             try? await daemon.unregister()
@@ -146,6 +148,8 @@ actor HelperClient: PrivilegedHelper {
     private func registerDaemon() {
         do {
             try daemon.register()
+            wasRefused = false
+        } catch let error as NSError where error.code == kSMErrorAlreadyRegistered {
             wasRefused = false
         } catch {
             wasRefused = true

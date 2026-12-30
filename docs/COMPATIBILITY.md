@@ -50,6 +50,7 @@ With the real helper, on a Debug build signed with Apple Development and install
 | Approval macOS remembered | 27.0.1 (26A434) | December 29 and 30, 2026. Ready at once, and System Settings stays closed. |
 | Switch turned off, then on again | 27.0.1 (26A434) | December 30, 2026. Failed twice: macOS took the approval but kept answering `requiresApproval`. The app then registered anew when System Settings quit, but at once, and macOS refused that too: it applies `unregister()` about half a second after the last request, and every further request starts that wait again. With a second between the two steps the helper was back in 6 of 6 runs from a loaded helper (registering at once: 0 of 2). Tried with the switch and System Settings already open: the window came back with Ready. macOS started the helper by itself that time, so **the app's renewal has not yet been needed with the real switch**. |
 | Open at Login from the Ready page | 27.0.1 (26A434) | December 30, 2026. macOS registered the login item. It outlives deleting the app, and the next first launch then skips the onboarding, as for anyone who already uses the app. |
+| Accessibility of the onboarding | 27.0.1 (26A434) | December 30, 2026. Checked inside the app with a stand-in backend and simulated settings; no system setting was changed. Accessibility tree: only texts and working controls, in reading order. Tab and Shift-Tab go through every control on every page, Space toggles Open at Login, Esc closes. Reduce Motion: no fade and no typing. Increase Contrast, light and dark: texts readable, nothing clipped. |
 | Coming back from System Settings | 27.0.1 (26A434) | December 30, 2026. When System Settings quits, the window comes to the front and takes the keyboard; before, it stayed behind the app used last. Run twice with a stand-in approval and once with the real one, where it took about a second. It also returns when System Settings was opened without the app's button (3 runs, no approval). |
 
 macOS drops its record of the approval only while the app is gone from the disk. To test a first launch again: run
@@ -57,7 +58,7 @@ macOS drops its record of the approval only while the app is gone from the disk.
 in the log, and only then install.
 
 Still to be tried: the renewal after a real refused approval, the menu bar checkmark, Open at Login turned off in
-System Settings, VoiceOver, Tab with a real keyboard, Reduce Motion, Reduce Transparency, Increase Contrast, and macOS 26.
+System Settings, VoiceOver itself, Tab with a real keyboard, the display settings switched on in System Settings, Reduce Transparency, and macOS 26.
 
 ## Helper
 

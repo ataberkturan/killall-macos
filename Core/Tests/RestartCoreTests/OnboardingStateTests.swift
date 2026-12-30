@@ -107,6 +107,15 @@ struct OnboardingStateTests {
         #expect(state.request == .waiting)
     }
 
+    /// Registering anew can fail for good. Then there is no switch to wait for.
+    @Test func aRenewalThatFailsStopsTheWaiting() throws {
+        var state = try atApproval()
+        state.requestEnded(helper: .requiresApproval)
+        #expect(state.request == .waiting)
+        state.requestEnded(helper: .notRegistered)
+        #expect(state.request == .failed)
+    }
+
     /// The window can move on while System Settings is being opened.
     @Test func answersOnAnotherPageChangeNothing() throws {
         var state = try #require(launch())
