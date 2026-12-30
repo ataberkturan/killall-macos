@@ -7,4 +7,7 @@ public struct RestartResult: Equatable, Sendable {
     public var failure: RestartFailure? {
         if case .failed(let failure) = outcome { failure } else { nil }
     }
+
+    /// What the person has to do now, when the service stopped and stays away until then.
+    public var startHint: String? { outcome == .startsWhenNeeded ? service.startHint : nil }
 }

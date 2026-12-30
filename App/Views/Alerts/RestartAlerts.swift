@@ -26,6 +26,11 @@ final class RestartAlerts {
         await run(title: String(localized: "\(service.name) Couldn’t Be Restarted"), text: reason, buttons: [String(localized: "OK")])
     }
 
+    /// The service stopped as it should, but nothing starts it before the person does.
+    func showStartHint(_ service: Service, _ hint: String) async {
+        await run(title: String(localized: "\(service.name) Has Stopped"), text: "\(hint).", buttons: [String(localized: "OK")])
+    }
+
     func showFailures(_ failed: [Service], restarted: Int, in category: ServiceCategory) async {
         var text = failed.map(\.name).joined(separator: "\n")
         let name = category.style.fullName

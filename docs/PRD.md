@@ -207,7 +207,8 @@ those too.
 Most services start on demand instead. If one hasn't returned after 3 seconds, that is normal and
 is shown as "Starts When Needed".
 Some services are kept alive only if they didn't exit cleanly. Messages (`imagent`) exits cleanly when it is stopped, so
-it counts as one that starts on demand.
+it counts as one that starts on demand. It was seen to stay away until someone opened the Messages app, so an alert after
+the restart and its Not Running row say so.
 
 **Permissions.** Services such as Notification Center and Dock belong to the user, so they
 don't need `sudo`. For root services the app includes a helper daemon (`SMAppService`), which

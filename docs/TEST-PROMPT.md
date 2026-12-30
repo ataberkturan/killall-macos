@@ -98,8 +98,8 @@ For each service in `docs/SERVICES.md`, search it, choose it with Return and rec
 - Not Running, Not available on this Mac and locked rows can't be restarted. Record them; that is not a failure.
 - Watch bluetoothd, locationd and mediaremoted closely: they exit cleanly, so launchd may not bring them back, and the app then
   reports a failure because it can't see how a system service ended. Dock, Finder and ControlCenter must always come back.
-- Messages (`imagent`) must show "Messages Starts When Needed" or "Messages Restarted", never a failure. If it stays away, open
-  the Messages app and check that it runs again. With an Apple Account signed in, also check that a new message arrives while
+- Messages (`imagent`) must show "Messages Starts When Needed" or "Messages Restarted", never a failure. If it stays away, an
+  alert and its Not Running row must say "Open Messages to start it". Do that and check that it runs again. With an Apple Account signed in, also check that a new message arrives while
   the Messages app is closed.
 - After each category: is the KillAll icon still in the menu bar, is TextEdit's unsaved text still there, are you still logged in?
 

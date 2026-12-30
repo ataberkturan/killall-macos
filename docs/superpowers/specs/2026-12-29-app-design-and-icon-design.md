@@ -226,6 +226,10 @@ The backend added three texts:
 - "\(name) Can't Be Restarted by This Copy", for a system service in a build that isn't signed by the developer.
 - "Open at Login Couldn't Be Changed", with the system's own reason.
 
+Added on December 30, 2026: "\(name) Has Stopped" with the service's `startHint`, for example "Open Messages to start it."
+It follows the checkmark of "Starts When Needed" or Restart All, only for a service that has a hint. While that service isn't
+running, its row shows the hint instead of the description. The hints are in `Scripts/make-catalog.py`.
+
 - Confirmation is asked once per service and launch. Other Services ask every
   time.
 - Restart All never asks: it only covers safe services. "Starts When Needed" counts as

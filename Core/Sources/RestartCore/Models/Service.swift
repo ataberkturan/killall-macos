@@ -13,6 +13,8 @@ public struct Service: Codable, Hashable, Identifiable, Sendable {
     public let risk: RiskLevel
     /// What a restart interrupts. Present exactly when `risk` is `.disruptive`.
     public let interruption: String?
+    /// What starts it again when it stays stopped. Only for a service that is known to wait for a person.
+    public let startHint: String?
     /// The launchd jobs that run this process. A restart stops every running one.
     public let jobs: [LaunchdJob]
 
@@ -22,6 +24,6 @@ public struct Service: Codable, Hashable, Identifiable, Sendable {
     // MARK: - Methods
     /// A service found on this Mac that the catalog doesn't describe. It is known only by its process name.
     public static func other(id: String, risk: RiskLevel, jobs: [LaunchdJob] = []) -> Service {
-        Service(id: id, name: id, summary: "", problems: [], category: nil, risk: risk, interruption: nil, jobs: jobs)
+        Service(id: id, name: id, summary: "", problems: [], category: nil, risk: risk, interruption: nil, startHint: nil, jobs: jobs)
     }
 }

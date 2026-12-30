@@ -1011,7 +1011,8 @@
     "label": "com.apple.imagent",
     "domain": "user"
    }
-  ]
+  ],
+  "startHint": "Open Messages to start it"
  },
  {
   "id": "identityservicesd",
