@@ -25,6 +25,8 @@ mouse and keyboard.
 | Return and Esc in an alert, with another app in front | 27.0.1 (26A434) | December 29, 2026. Both close it, and the other app is in front again. |
 | Clicking the menu bar icon while an alert is open | 27.0.1 (26A434) | December 29, 2026. The menu stays shut and the alert comes forward. |
 | Redrawing while the menu is open, through `RestartStore.changes(of:)` | 27.0.1 (26A434) | December 30, 2026. Works. A finished scan, a restart beginning and ending, and Open at Login all showed up without closing the menu, and the row chosen with the Down key stayed selected. |
+| Category icons in System Settings colors | 27.0.1 (26A434) | December 30, 2026. Looked at in screenshots of the open menu, light and dark. Every symbol is within 0.25 points of the middle of its square. Increase Contrast, Reduce Transparency and macOS 15 not tried. |
+| Typing, Down, Return and Esc after the icon change | 27.0.1 (26A434) | December 30, 2026. Works. The keyboard is in the search field when the menu opens, and the home screen is drawn before the first opening. |
 
 ## Onboarding
 

@@ -60,7 +60,8 @@ extension OnboardingPageView.Content {
 
     private static func systemServices() -> NSView {
         let icons = [ServiceCategory.audio, .bluetooth, .network].map { category in
-            let icon = IconView(symbol: category.style.symbol, color: category.style.color, size: 52)
+            let style = category.style
+            let icon = IconView(symbol: style.symbol, color: style.color, symbolColor: style.symbolColor, size: 52)
             icon.widthAnchor.constraint(equalToConstant: 52).isActive = true
             icon.heightAnchor.constraint(equalToConstant: 52).isActive = true
             return icon

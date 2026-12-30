@@ -12,7 +12,7 @@ final class CategoryTile: ChoiceView {
 
     // MARK: - Initialization
     init(_ style: CategoryStyle) {
-        icon = IconView(symbol: style.symbol, color: style.color, size: 30)
+        icon = IconView(symbol: style.symbol, color: style.color, symbolColor: style.symbolColor, size: 30)
         name = .menuLabel(style.tileName, size: 11, weight: .medium)
         name.alignment = .center
         super.init(isEnabled: true, label: style.fullName, help: nil)

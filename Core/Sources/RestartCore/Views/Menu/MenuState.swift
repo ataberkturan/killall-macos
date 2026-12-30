@@ -33,7 +33,7 @@ public struct MenuState: Sendable {
     // MARK: - Methods
     public mutating func reset() {
         screen = .home
-        choices = Catalog.favorites.compactMap(catalog.service(id:)).map(MenuChoice.service)
+        choices = Catalog.common.compactMap(catalog.service(id:)).map(MenuChoice.service)
             + ServiceCategory.allCases.map(MenuChoice.category)
         selection = nil
     }

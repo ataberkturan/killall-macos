@@ -33,7 +33,7 @@ final class MenuContentView: NSView {
         choiceViews = []
         nextY = 0
 
-        if case .home = state.screen { addHeader(String(localized: "Favorites")) }
+        if case .home = state.screen { addHeader(String(localized: "Common")) }
         if state.choices.isEmpty { addNoResults() }
 
         var tileIndex = 0

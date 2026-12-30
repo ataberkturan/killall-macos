@@ -13,7 +13,7 @@ struct MenuStateTests {
 
     private func service(_ id: String) throws -> Service { try #require(catalog.service(id: id)) }
 
-    @Test func homeShowsFavoritesThenCategories() {
+    @Test func homeShowsCommonServicesThenCategories() {
         #expect(menu.screen == .home)
         #expect(menu.choices.count == 20)
         #expect(menu.choices.prefix(4).allSatisfy { if case .service = $0 { true } else { false } })

@@ -46,7 +46,7 @@ final class StatusItemController: NSObject {
     // MARK: - Methods
     func showContent() { content.show(menuState, store: store) }
 
-    func announceHome() { announce(String(localized: "Favorites and Categories")) }
+    func announceHome() { announce(String(localized: "Common Services and Categories")) }
 
     func activate(_ choice: MenuChoice) {
         guard store.isEnabled(choice) else { return }

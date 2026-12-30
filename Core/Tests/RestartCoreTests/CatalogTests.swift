@@ -57,7 +57,7 @@ struct CatalogTests {
         #expect(system.count == 28)
     }
 
-    @Test func favoritesExist() {
-        #expect(Catalog.favorites.compactMap(catalog.service(id:)).count == 4)
+    @Test func commonServicesExist() {
+        #expect(Catalog.common.compactMap(catalog.service(id:)).count == 4)
     }
 }
