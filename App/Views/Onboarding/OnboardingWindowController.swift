@@ -216,7 +216,7 @@ final class OnboardingWindowController: NSObject {
 
     // MARK: - Open at Login
     private func observeLoginItem() {
-        let changes = Observations { [store] in store.opensAtLogin }
+        let changes = store.changes(of: { $0.opensAtLogin })
         Task { [weak self] in
             for await isOn in changes { self?.openAtLogin.state = isOn ? .on : .off }
         }

@@ -24,6 +24,7 @@ mouse and keyboard.
 | Click, double click and triple click on category tiles, after the fix | 26.6.2 (25G83) | December 29, 2026. All 116 tries with system mouse events (`CGEvent`) opened the category and did nothing else. Not yet tried with a real mouse. |
 | Return and Esc in an alert, with another app in front | 27.0.1 (26A434) | December 29, 2026. Both close it, and the other app is in front again. |
 | Clicking the menu bar icon while an alert is open | 27.0.1 (26A434) | December 29, 2026. The menu stays shut and the alert comes forward. |
+| Redrawing while the menu is open, through `RestartStore.changes(of:)` | 27.0.1 (26A434) | December 30, 2026. Works. A finished scan, a restart beginning and ending, and Open at Login all showed up without closing the menu, and the row chosen with the Down key stayed selected. |
 
 ## Onboarding
 
@@ -59,6 +60,9 @@ in the log, and only then install.
 
 Still to be tried: the renewal after a real refused approval, the menu bar checkmark, Open at Login turned off in
 System Settings, VoiceOver itself, Tab with a real keyboard, the display settings switched on in System Settings, Reduce Transparency, and macOS 26.
+
+**macOS 15 has not been tried at all.** The app builds for it since December 30, 2026. Still to be tried there: the menu
+with mouse and keyboard, the onboarding and its push buttons, the helper's approval, and which catalog services exist.
 
 ## Helper
 

@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "Core",
     defaultLocalization: "en",
-    platforms: [.macOS(.v26)],
+    platforms: [.macOS(.v15)],
     products: [
         .library(name: "RestartCore", targets: ["RestartCore"]),
         .library(name: "ServiceControl", targets: ["ServiceControl"]),

@@ -52,7 +52,7 @@ parts (`@Environment`, `body`, style protocols) don't apply here.
 
 - `AppDelegate` creates the service and the store and passes them to initializers. Views never create a service.
 - Views read the store and call its methods; they don't change its state directly.
-- Show store changes with Observation. Group code with `// MARK: - Properties`, `Initialization`, `Methods`.
+- Show store changes with Observation, through `RestartStore.changes(of:)`. Group code with `// MARK: - Properties`, `Initialization`, `Methods`.
 
 ## UI: AppKit only
 
@@ -69,7 +69,7 @@ parts (`@Environment`, `body`, style protocols) don't apply here.
   the pointer on the target; queued events alone don't show this.
 - The onboarding window (`App/Views/Onboarding`) explains the app and asks for the helper's approval, also later when a
   service needs it. Keep its texts to one sentence. It looks like the welcome windows of Apple's apps: standard window,
-  `NSButton`s with the `.glass` bezel, no glass behind content. It must never stand in the way of the menu.
+  `NSButton`s with the `.glass` bezel (push buttons on macOS 15), no glass behind content. It must never stand in the way of the menu.
 - An alert is shown only through `RestartAlerts`. It waits for the menu to close, takes the keyboard, and gives the
   focus back afterwards.
 - Custom rows need their own selection, keyboard handling and accessibility role, label and
@@ -90,8 +90,11 @@ parts (`@Environment`, `body`, style protocols) don't apply here.
 
 ## Liquid Glass
 
-Everything the app shows must be fully compatible with Liquid Glass. The deployment target is
-macOS 26. Build with the current SDK.
+Everything the app shows must be fully compatible with Liquid Glass. Build with the current SDK.
+
+The deployment target is macOS 15, which has no Liquid Glass. Put newer API behind `#available(macOS 26, *)` and give
+macOS 15 the standard control it knows. `Observations` needs macOS 26 too: use `RestartStore.changes(of:)`. Before using an
+SF Symbol, check that macOS 15 has it, because a missing one is just blank.
 
 - Let standard AppKit components provide the material. Don't add custom backgrounds,
   `NSVisualEffectView`, hard-coded colors or fixed control heights.
