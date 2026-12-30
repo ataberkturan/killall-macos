@@ -11,14 +11,16 @@ Rows marked "backend" ran the app's restart code from a small test program, not 
 | Notification Center (`NotificationCenter`) | 27.0.1 (26A434) | user | Restarted (backend) | under 1 | SIGTERM | December 29, 2026. New PID, still running 5 s later. |
 | Audio (`coreaudiod`) | 27.0.1 (26A434) | `_coreaudiod` | Restarted | under 1 | not recorded | December 29, 2026. From the menu, through the helper. New PID, still running 8 s later. |
 | Messages (`imagent`), before the fix below | 26.6.2 (25G83) | user | Messages Couldn't Be Restarted | no | not recorded | December 29, 2026. Commit `623d805`, ad hoc, on a virtual machine without an Apple Account. Failed in every recorded try and once stayed away for more than 30 minutes; its row then said Not Running and couldn't be chosen. Opening the Messages app started it. |
+| Messages (`imagent`), after the fix | 27.0.1 (26A434) | user | Starts When Needed (backend) | not by itself | SIGTERM, exit status 0 | December 30, 2026. Gone after 0.2 s, result after 3.6 s. It stayed away for at least 1 min 40 s although the Messages app was open in the background, and started within a second when the app was brought to the front. |
 
 ### Services that launchd brings back only after an unclean exit
 
 `imagent` has `KeepAlive` with `SuccessfulExit` false: launchd starts it again unless it exited with 0. It answers `SIGTERM`
 with `exit(0)`, so launchd waits until something needs it. The app took the setting for a promise without a condition and
 reported a failure. Since December 30, 2026 it reads the exit status, and shows "Messages Starts When Needed" when Messages
-exited cleanly and stays away. **The fix has not been tried with the real `imagent`**, only with unit tests and with
-processes made for the purpose. Whether a new message starts `imagent` while the Messages app is closed is not known either.
+exited cleanly and stays away. Tried once with the real `imagent` on 27.0.1, from a small test program; **not yet from the
+menu, and not on macOS 26**. Whether a new message starts `imagent` while the Messages app is closed or in the background is
+not known.
 
 These catalog services have the same setting. How they answer `SIGTERM` was read on 27.0.1 (26A434), December 30, 2026, from
 their programs and the process table, without stopping any. "26.6.2" is what the test run above saw.
