@@ -12,7 +12,8 @@ extension StatusItemController {
         }
         icon.showRestarting(String(localized: "Restarting \(service.name)"))
         // No result means the service stopped being ready while the alert was open.
-        if let result = await store.restart([service]).first { await show(result) } else { showIdleIfFinished() }
+        guard let result = await store.restart([service]).first else { return showIdleIfFinished() }
+        await show(result)
     }
 
     func restartAll(in category: ServiceCategory) async {
@@ -22,7 +23,9 @@ extension StatusItemController {
             return
         }
         icon.showRestarting(String(localized: "Restarting \(targets.count) Services"))
-        await show(await store.restart(targets), in: category)
+        let results = await store.restart(targets)
+        guard !results.isEmpty else { return showIdleIfFinished() }
+        await show(results, in: category)
     }
 
     /// The onboarding window asks. The person chooses the service again afterwards.

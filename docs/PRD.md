@@ -26,7 +26,7 @@ but doesn't want to memorize process names.
 - One short line under every service that says what restarting it helps with.
 - Clear names grouped by category: "Audio", with `coreaudiod` next to it.
 - An AppKit interface that looks like Apple's own menus and fully supports Liquid Glass.
-- Menu bar only. No Dock icon and no main window, except the onboarding window on first launch.
+- Menu bar only. No Dock icon and no main window, except the onboarding window and the update window.
 - Use unofficial methods where they are needed.
 
 ## Non-goals
@@ -104,6 +104,17 @@ window counts as finishing.
 4. **Ready:** the state of the approval, and Open at Login.
 
 The approval page opens again when someone chooses a system service without the approval.
+
+### Updates
+
+- One menu item, between Open at Login and About: **Check for Updates…**, or **Update to 0.2…** when a newer version
+  has been found. It is disabled in a copy that isn't signed with this project's Developer ID.
+- The app looks once a day, without asking first. That is the one network request it makes on its own, and it sends no
+  information about the Mac. Finding a version changes only the menu item: no window, sound, notification or badge.
+- Choosing the item opens Sparkle's window with the release notes and Install, Later and Skip. Later keeps **Update
+  to…**; Skip brings back **Check for Updates…**, and so does a relaunch, until the next daily check.
+- An installation waits until running restarts have finished and their results have been shown.
+- A failed daily check is silent. A check the person asked for says what went wrong.
 
 ### Liquid Glass
 
@@ -209,8 +220,9 @@ How to report a problem is in [SECURITY.md](../SECURITY.md).
 
 **Minimum version:** macOS 15. Liquid Glass starts with macOS 26; on macOS 15 the same standard controls have the older look.
 
-**Distribution:** outside the App Store, signed with Developer ID and notarized. This Mac has
-no Developer ID certificate installed yet. One is needed before release.
+**Distribution:** outside the App Store, signed with Developer ID and notarized, as releases of this project's GitHub
+repository. Each release holds the zipped app and an appcast, both signed for Sparkle, which installed copies update
+from. How updates are protected is in [SECURITY.md](../SECURITY.md).
 
 ## Interface approaches considered
 
@@ -252,7 +264,8 @@ no Developer ID certificate installed yet. One is needed before release.
 1. **Prototype:** search inside the menu (done, pending a real keyboard check), then the
    restart method with one user service and one root service.
 2. **Menu and user services:** catalog, search, categories, results (built; most restarts still to be tried, see [COMPATIBILITY.md](COMPATIBILITY.md)).
-3. **Helper daemon:** root services, approval flow, security review (built; not yet approved or run on a Mac).
+3. **Helper daemon:** root services, approval flow, security review (built; approved and used with a development build, not yet
+   with the notarized release, see [COMPATIBILITY.md](COMPATIBILITY.md)).
 4. **Finish:** Other Services (built), accessibility, Liquid Glass checks, app icon.
 5. **Release:** signing, notarization, distribution.
 

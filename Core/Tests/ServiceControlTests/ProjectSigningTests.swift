@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import ServiceControl
 
-/// The team identifier is written in three places: `HelperConstants`, the launchd plist and the Xcode project.
+/// The team identifier is written in four places: `HelperConstants`, the launchd plist, the Xcode project and the export options.
 struct ProjectSigningTests {
     @Test func projectSignsWithTheSameTeam() throws {
         let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -26,5 +26,9 @@ struct ProjectSigningTests {
         #expect(versions.count == 2)
         #expect(versions.allSatisfy { !$0.contains("PRODUCT_BUNDLE_IDENTIFIER") })
         #expect(!project.contains("CODE_SIGN_IDENTITY = \"-\""))
+        // The export signs the released app again, with the team in its own options.
+        let options = try Data(contentsOf: repository.appending(path: "Support/ExportOptions.plist"))
+        let export = try PropertyListSerialization.propertyList(from: options, format: nil) as? [String: Any]
+        #expect(export?["teamID"] as? String == HelperConstants.teamIdentifier)
     }
 }

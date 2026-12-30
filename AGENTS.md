@@ -16,11 +16,16 @@ open build/Build/Products/Debug/KillAll.app
 ```
 
 Without the team's certificate, add `CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=` to the `xcodebuild` command.
+An ad hoc Release build also needs `ENABLE_HARDENED_RUNTIME=NO`: with the hardened runtime, macOS refuses to load
+Sparkle into it.
 
 `Scripts/make-catalog.py` regenerates `Catalog.json` and the helper's `AllowedSystemJobs.swift` from
 `docs/SERVICES.md` and this Mac's launchd property lists, so run it on the newest supported macOS;
 `Scripts/make-icon.py` regenerates the app icon and the menu bar glyph.
-`Scripts/release.sh` makes the notarized release. It uploads the app to Apple, so ask before running it.
+`Scripts/release.sh` makes the notarized release and signs its appcast. It uploads the app to Apple, so ask before
+running it. It publishes nothing; never publish a release without asking.
+Build numbers count commits, so never rewrite or shorten `main`'s history after the first release: a lower number is an
+update nobody is offered.
 
 ## Principles
 
@@ -29,7 +34,8 @@ Without the team's certificate, add `CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=` to 
 - **Never restart the Mac.** The app exists so people don't have to. Never reboot, shut down
   or log out, and never offer that as a fix. Services whose restart ends the login session
   (`WindowServer`, `loginwindow`) stay on the locked list.
-- **Menu bar only.** `LSUIElement` is true. No Dock icon, no main window. The one exception is the onboarding window.
+- **Menu bar only.** `LSUIElement` is true. No Dock icon, no main window. The two exceptions are the onboarding window
+  and Sparkle's update window, which opens only after someone chooses the update item in the menu.
 - **Native.** Standard AppKit controls, SF Symbols, system colors and fonts. Follow
   the Human Interface Guidelines.
 - **Honest results.** Never report a restart as successful without checking it.
@@ -42,7 +48,8 @@ parts (`@Environment`, `body`, style protocols) don't apply here.
 | Layer | Where | Holds |
 |---|---|---|
 | Models, Enums | `Core/.../Models`, `Enums` | data shapes and shared enums |
-| Services | `Core/.../Services` (protocol), `App/Services` | the work: search, scanning, restarting. No app state. `App/Services` holds only what needs ServiceManagement and XPC |
+| Services | `Core/.../Services` (protocol), `App/Services` | the work: search, scanning, restarting. No app state. `App/Services` holds only what needs ServiceManagement, XPC or Sparkle |
+| Updates | `Core/.../Services/UpdateService` (protocol), `App/Services/SparkleUpdater` | finding and installing new versions; only `SparkleUpdater` imports Sparkle. `RestartStore` keeps the found version. Whatever an update must not cut off (what a chosen row starts, a change of the helper's registration or of Open at Login) runs inside its `holdingUpdates`, and until that is over it holds back the installation and the quit an installation causes (`holdsQuit`) |
 | Shared with the helper | `Core/.../ServiceControl` | process table, signals, launchd job index, locked list, stop sequence, helper contract. Foundation, Darwin and Security only |
 | Helper | `Helper` | the launch daemon: an XPC listener around `HelperRequestHandler` |
 | DataStore | `Core/.../DataStore/RestartStore` | app state and the rules that depend on it. `@Observable` |
@@ -71,7 +78,7 @@ parts (`@Environment`, `body`, style protocols) don't apply here.
   service needs it. Keep its texts to one sentence. It looks like the welcome windows of Apple's apps: standard window,
   `NSButton`s with the `.glass` bezel (push buttons on macOS 15), no glass behind content. It must never stand in the way of the menu.
 - An alert is shown only through `RestartAlerts`. It waits for the menu to close, takes the keyboard, and gives the
-  focus back afterwards.
+  focus back afterwards. Sparkle's own update alerts are the exception.
 - Custom rows need their own selection, keyboard handling and accessibility role, label and
   press action. Don't call private menu API to highlight items.
 - **Search is the core feature.** Typing must work as
@@ -150,7 +157,8 @@ The helper runs as root, so treat every message to it as hostile.
 - Swift 6 language mode with complete concurrency checking. UI code is `@MainActor`.
 - Keep the service catalog, risk rules and process matching free of AppKit so they can
   be unit tested.
-- Prefer Apple frameworks. Ask before adding a dependency.
+- Prefer Apple frameworks. Ask before adding a dependency. The only one is Sparkle, pinned to an exact version and
+  linked by the app target only, never by `Core` or the helper.
 - No force unwraps or `try!` outside tests.
 
 ## Documentation

@@ -77,7 +77,7 @@ extension StatusItemController {
     }
 
     // MARK: - Standard items
-    /// Moves down, or on to Open at Login, About and Quit after the last choice.
+    /// Moves down, or on to the standard items after the last choice.
     ///
     /// AppKit can't highlight an item from code. The menu goes from the search row to the content to the first
     /// standard item with its own Down key, so it gets as many of those as it needs.
