@@ -1,20 +1,19 @@
 import AppKit
 
-/// A white symbol on a rounded, colored square.
+/// An SF Symbol on a rounded, colored square.
 final class IconView: NSView {
     // MARK: - Properties
     private let color: NSColor
     override var wantsUpdateLayer: Bool { true }
 
     // MARK: - Initialization
-    init(symbol: String, color: NSColor, size: CGFloat) {
+    init(symbol: String, color: NSColor, symbolColor: NSColor = .white, size: CGFloat) {
         self.color = color
         super.init(frame: NSRect(x: 0, y: 0, width: size, height: size))
         wantsLayer = true
         let image = NSImageView(frame: bounds)
-        image.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-        image.symbolConfiguration = .init(pointSize: size * 0.47, weight: .medium)
-        image.contentTintColor = .white
+        image.image = .centeredSymbol(symbol, size: size)
+        image.contentTintColor = symbolColor
         image.imageScaling = .scaleNone
         addSubview(image)
     }
@@ -27,5 +26,8 @@ final class IconView: NSView {
         layer?.cornerRadius = bounds.width * 0.28
         layer?.cornerCurve = .continuous
         layer?.backgroundColor = color.cgColor
+        // Keeps a white icon visible on a light background and a black one on a dark background.
+        layer?.borderWidth = 0.5
+        layer?.borderColor = NSColor.separatorColor.cgColor
     }
 }

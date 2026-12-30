@@ -11,6 +11,7 @@ final class ServiceRow: ChoiceView {
         var subtitle: String
         var symbol: String
         var color: NSColor
+        var symbolColor: NSColor = .white
         var trailingText: String?
         var trailingSymbol: String?
         var isDimmed = false
@@ -33,7 +34,7 @@ final class ServiceRow: ChoiceView {
         name = .menuLabel(content.name, size: 14, weight: .semibold)
         subtitle = .menuLabel(content.subtitle, size: 12)
         trailingLabel = .menuLabel(content.trailingText ?? "", size: 12)
-        icon = IconView(symbol: content.symbol, color: content.color, size: 32)
+        icon = IconView(symbol: content.symbol, color: content.color, symbolColor: content.symbolColor, size: 32)
         let help = [content.subtitle, content.trailingText].compactMap(\.self).joined(separator: ", ")
         super.init(isEnabled: content.isEnabled, label: content.name, help: help)
         toolTip = content.tooltip
@@ -93,6 +94,7 @@ extension ServiceRow.Content {
         subtitle = service.category == nil ? String(localized: "Background macOS service") : service.summary
         symbol = style.symbol
         color = style.color
+        symbolColor = style.symbolColor
         tooltip = service.id
         switch state {
         case .ready:

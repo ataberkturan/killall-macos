@@ -2,7 +2,7 @@ import Foundation
 
 public struct Catalog: Sendable {
     // MARK: - Properties
-    public static let favorites = ["NotificationCenter", "coreaudiod", "bluetoothd", "Dock"]
+    public static let common = ["NotificationCenter", "coreaudiod", "bluetoothd", "Dock"]
 
     public let services: [Service]
 

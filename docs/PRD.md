@@ -45,13 +45,13 @@ but doesn't want to memorize process names.
 the search field in the macOS Help menu. The rest is bigger and richer than a plain menu:
 large rows with icons, and category tiles.
 
-Prototype screenshots (dark mode, approved design):
+Screenshots (dark mode):
 
-<img src="images/menu.png" width="400" alt="Menu with search, favorites and category tiles">
+<img src="images/menu.png" width="400" alt="Menu with search, common services and category tiles">
 
 - **Search** sits at the top: a rounded field inside the menu's glass.
-- **Favorites** are large rows: a colored icon, the service name and its description.
-- **Categories** are a grid of tiles with an icon and a short name. Clicking one shows its
+- **Common** lists the services behind the most common problems, as large rows: a colored icon, the service name and its description.
+- **Categories** are a grid of tiles with an icon and a short name. Icons follow the colors of System Settings where it has the same subject. Clicking one shows its
   services in the same menu instead of a submenu. Esc goes back.
 - The selected row is highlighted and shows a restart symbol.
 - The menu is 400 points wide and resizes to fit what it shows.
@@ -61,7 +61,7 @@ Prototype screenshots (dark mode, approved design):
 <img src="images/search.png" width="400" alt="Search results for no sound">
 
 - The search field has focus when the menu opens. People can type without clicking.
-- Typing replaces favorites and categories with one flat list of results from every category.
+- Typing replaces the common services and categories with one flat list of results from every category.
 - Search matches the display name, the process name, the description and a list of problems
   people might type. "audio", `coreaudiod`, "no sound" and "my speakers are not working" all
   find Audio. Case and diacritics are ignored.
