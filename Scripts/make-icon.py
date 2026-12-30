@@ -7,7 +7,8 @@ Run from the repository root: python3 Scripts/make-icon.py
 import json, math, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TOP, BOTTOM = "#FFB23E", "#F0600A"
+TOP, BOTTOM = "#A3A6AC", "#5E6167"
+DARK_TOP, DARK_BOTTOM = "#E4E6EA", "#A3A6AC"
 
 
 def polar(cx, cy, deg, rad):
@@ -70,7 +71,10 @@ icon = ROOT / "App/Resources/AppIcon.icon"
 (icon / "Assets").mkdir(parents=True, exist_ok=True)
 (icon / "Assets" / "cog.svg").write_text(svg(f'<path fill="#FFFFFF" d="{COG}"/>'))
 (icon / "Assets" / "hub.svg").write_text(svg(f'<path fill="#FFFFFF" d="{HUB}"/>'))
-group = lambda name: {"layers": [{"image-name": f"{name}.svg", "name": name, "glass": True}],
+# In Dark the system colors the drawing with the background, and this gray is too dim on black.
+dark_fill = [{"appearance": "dark", "value": {"linear-gradient": [rgb(DARK_TOP), rgb(DARK_BOTTOM)]}}]
+group = lambda name: {"layers": [{"image-name": f"{name}.svg", "name": name, "glass": True,
+                                  "fill-specializations": dark_fill}],
                       "shadow": {"kind": "neutral", "opacity": .5}, "specular": True,
                       "translucency": {"enabled": True, "value": .35}}
 (icon / "icon.json").write_text(json.dumps({
