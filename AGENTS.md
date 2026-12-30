@@ -20,6 +20,7 @@ Without the team's certificate, add `CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=` to 
 `Scripts/make-catalog.py` regenerates `Catalog.json` and the helper's `AllowedSystemJobs.swift` from
 `docs/SERVICES.md` and this Mac's launchd property lists, so run it on the newest supported macOS;
 `Scripts/make-icon.py` regenerates the app icon and the menu bar glyph.
+`Scripts/release.sh` makes the notarized release. It uploads the app to Apple, so ask before running it.
 
 ## Principles
 

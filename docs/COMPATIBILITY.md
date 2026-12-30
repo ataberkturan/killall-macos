@@ -62,7 +62,7 @@ System Settings, VoiceOver itself, Tab with a real keyboard, the display setting
 
 ## Helper
 
-Run with a Debug build signed with Apple Development, not notarized. A Release build with Developer ID is still to be tried.
+Approved and used only with a Debug build signed with Apple Development. The notarized Release build of 0.1 has not been approved yet, so no service has been restarted with it.
 
 | Check | macOS | Signing | Result |
 |---|---|---|---|
@@ -70,3 +70,5 @@ Run with a Debug build signed with Apple Development, not notarized. A Release b
 | A client with an ad hoc signature | 27.0.1 (26A434) | Apple Development | December 29, 2026. Rejected. The system log names the code signing requirement as the reason. |
 | Exit when idle | 27.0.1 (26A434) | Apple Development | December 29, 2026. The helper exited 11 s after its last use, with status 0. |
 | Registering again after an earlier approval | 27.0.1 (26A434) | Apple Development | December 29, 2026. macOS kept the approval and turned the helper on at once, but the app still opened System Settings. Turning the switch off there makes macOS quit the app. |
+| Notarizing 0.1 | 27.0.1 (26A434) | Developer ID | December 30, 2026. Apple accepted the build of `5428610` without issues. A copy marked as downloaded passes `spctl` as "Notarized Developer ID". |
+| Asking for the approval | 26.6.2 (25G83) | Developer ID | December 30, 2026. Opened from Finder. Not Now closes the onboarding, and choosing Audio brings the approval page back. KillAll is listed under Login Items & Extensions › App Background Activity. The run stopped before the switch was turned on. |
