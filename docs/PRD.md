@@ -206,6 +206,8 @@ those too.
 **Checking the result.** A service that launchd keeps alive is expected back within 15 seconds.
 Most services start on demand instead. If one hasn't returned after 3 seconds, that is normal and
 is shown as "Starts When Needed".
+Some services are kept alive only if they didn't exit cleanly. Messages (`imagent`) exits cleanly when it is stopped, so
+it counts as one that starts on demand.
 
 **Permissions.** Services such as Notification Center and Dock belong to the user, so they
 don't need `sudo`. For root services the app includes a helper daemon (`SMAppService`), which

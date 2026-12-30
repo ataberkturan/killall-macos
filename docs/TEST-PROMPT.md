@@ -96,7 +96,11 @@ For each service in `docs/SERVICES.md`, search it, choose it with Return and rec
   Cancel once and check that nothing restarted. Safe services must not ask.
 - If restarting a service without confirmation visibly interrupts something, report it: its risk level may be wrong.
 - Not Running, Not available on this Mac and locked rows can't be restarted. Record them; that is not a failure.
-- Watch Dock, Finder, ControlCenter, bluetoothd, locationd and imagent closely: launchd may not bring them back after a clean exit.
+- Watch bluetoothd, locationd and mediaremoted closely: they exit cleanly, so launchd may not bring them back, and the app then
+  reports a failure because it can't see how a system service ended. Dock, Finder and ControlCenter must always come back.
+- Messages (`imagent`) must show "Messages Starts When Needed" or "Messages Restarted", never a failure. If it stays away, open
+  the Messages app and check that it runs again. With an Apple Account signed in, also check that a new message arrives while
+  the Messages app is closed.
 - After each category: is the KillAll icon still in the menu bar, is TextEdit's unsaved text still there, are you still logged in?
 
 **Order.** Do these last, one at a time, after saving the report and telling me, because they can cut you off from this Mac:

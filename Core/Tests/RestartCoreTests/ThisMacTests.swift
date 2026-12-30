@@ -36,7 +36,7 @@ struct ThisMacTests {
         let lookup = SystemProcessLookup()
         // The stopper is never used: this test only scans.
         let stopper = ServiceStopper(lookup: lookup, signals: NoSignals(), isTrusted: { _ in false })
-        let backend = SystemRestartService(catalog: catalog, lookup: lookup, stopper: stopper, helper: NoHelper(), user: getuid(), index: { Self.index })
+        let backend = SystemRestartService(catalog: catalog, lookup: lookup, exits: SystemExitWatcher(), stopper: stopper, helper: NoHelper(), user: getuid(), index: { Self.index })
         let snapshot = await backend.scan()
         #expect(snapshot.availability["Dock"] == .ready)
         #expect(snapshot.availability["coreaudiod"] == .needsHelper)

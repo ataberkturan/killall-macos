@@ -51,7 +51,7 @@ parts (`@Environment`, `body`, style protocols) don't apply here.
 | Models, Enums | `Core/.../Models`, `Enums` | data shapes and shared enums |
 | Services | `Core/.../Services` (protocol), `App/Services` | the work: search, scanning, restarting. No app state. `App/Services` holds only what needs ServiceManagement, XPC or Sparkle |
 | Updates | `Core/.../Services/UpdateService` (protocol), `App/Services/SparkleUpdater` | finding and installing new versions; only `SparkleUpdater` imports Sparkle. `RestartStore` keeps the found version. Whatever an update must not cut off (what a chosen row starts, a change of the helper's registration or of Open at Login) runs inside its `holdingUpdates`, and until that is over it holds back the installation and the quit an installation causes (`holdsQuit`) |
-| Shared with the helper | `Core/.../ServiceControl` | process table, signals, launchd job index, locked list, stop sequence, helper contract. Foundation, Darwin and Security only |
+| Shared with the helper | `Core/.../ServiceControl` | process table, exit statuses, signals, launchd job index, locked list, stop sequence, helper contract. Foundation, Darwin and Security only |
 | Helper | `Helper` | the launch daemon: an XPC listener around `HelperRequestHandler` |
 | DataStore | `Core/.../DataStore/RestartStore` | app state and the rules that depend on it. `@Observable` |
 | Views | `App/Views/<Surface>` | drawing, input, alerts. `Core/.../Views/Menu/MenuState` is the menu's own state, in Core so it can be tested |
@@ -125,6 +125,9 @@ SF Symbol, check that macOS 15 has it, because a missing one is just blank.
 - Send `SIGTERM` first. Use `SIGKILL` only if the process survives the timeout.
 - Few services have `KeepAlive`; most return because something asks for them. A new instance is "restarted",
   none is "starts when needed", and only a kept-alive service that stays away is a failure.
+- `KeepAlive` with `SuccessfulExit` false is a promise with a condition: launchd brings the service back unless it exited
+  with 0. `imagent` does that on `SIGTERM`, Dock exits with 1. So `ExitWatcher` reads the exit status before the
+  result is decided. The kernel gives it only for the user's own processes; an unknown status counts as not clean.
 - Processes owned by the current user are signalled by the app. Everything else goes
   through the privileged helper.
 - Whoever stops a process doesn't decide the result. The app reads the process table afterwards.
