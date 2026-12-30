@@ -166,7 +166,10 @@ extension StatusItemController: NSMenuDelegate {
         (NSApp as? MenuApplication)?.onMenuEvent = { [weak self] in self?.handleEvent($0) ?? false }
     }
 
-    func menuDidClose(_ menu: NSMenu) { (NSApp as? MenuApplication)?.onMenuEvent = nil }
+    func menuDidClose(_ menu: NSMenu) {
+        searchAnnouncement?.cancel()
+        (NSApp as? MenuApplication)?.onMenuEvent = nil
+    }
 
     func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) { keepKeyboardInSearch(whileHighlighting: item) }
 }

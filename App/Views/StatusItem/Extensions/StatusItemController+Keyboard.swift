@@ -49,8 +49,10 @@ extension StatusItemController {
         }
     }
 
-    /// Keys the menu would use for its own navigation go straight to the text. It leaves other keys alone.
+    /// Keys the menu would use for its own navigation go straight to the text, and so do the shortcuts of an Edit menu.
+    /// It leaves other keys alone.
     private func editText(_ event: NSEvent, in editor: NSTextView?) -> Bool {
+        if editor?.performEditShortcut(event) == true { return true }
         let isMenuKey = [.leftArrow, .rightArrow, .upArrow, .downArrow, .tab, .carriageReturn, .enter].contains(event.specialKey)
             || [" ", "\u{1b}"].contains(event.charactersIgnoringModifiers)
         guard isMenuKey, let editor else { return false }
@@ -60,6 +62,7 @@ extension StatusItemController {
 
     private func goBack() {
         if menuState.escape() { return menu.cancelTracking() }
+        searchAnnouncement?.cancel()
         searchRow.field.stringValue = ""
         showContent()
         announceHome()
