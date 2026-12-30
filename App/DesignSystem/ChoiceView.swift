@@ -34,6 +34,8 @@ class ChoiceView: NSView {
         setAccessibilityEnabled(isEnabled)
         // The label and help already say everything the icon and texts show.
         setAccessibilityChildren([])
+        // Follows the view's size by itself. The view's other tracking areas belong to its tooltip, so leave them alone.
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect], owner: self))
     }
 
     @available(*, unavailable)
@@ -54,12 +56,6 @@ class ChoiceView: NSView {
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? { super.hitTest(point) == nil ? nil : self }
-
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        trackingAreas.forEach(removeTrackingArea)
-        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect], owner: self))
-    }
 
     override func mouseEntered(with event: NSEvent) { onPoint() }
     override func mouseMoved(with event: NSEvent) { if !isSelected { onPoint() } }

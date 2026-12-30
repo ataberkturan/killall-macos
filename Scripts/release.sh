@@ -6,11 +6,13 @@ set -euo pipefail
 
 out=build/release
 app=$out/DerivedData/Build/Products/Release/KillAll.app
+# The app recognizes a helper left over from an older version by its build number, so every release needs a higher one.
+build=$(git rev-list --count HEAD)
 
 rm -rf "$out"
 mkdir -p "$out"
 xcodebuild -quiet -project KillallMac.xcodeproj -scheme KillallMac -configuration Release \
-  -derivedDataPath "$out/DerivedData" ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO OTHER_CODE_SIGN_FLAGS=--timestamp build
+  -derivedDataPath "$out/DerivedData" ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CURRENT_PROJECT_VERSION="$build" OTHER_CODE_SIGN_FLAGS=--timestamp build
 codesign --verify --deep --strict "$app"
 
 ditto -c -k --keepParent "$app" "$out/submission.zip"

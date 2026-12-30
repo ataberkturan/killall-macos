@@ -27,6 +27,10 @@ mouse and keyboard.
 | Redrawing while the menu is open, through `RestartStore.changes(of:)` | 27.0.1 (26A434) | December 30, 2026. Works. A finished scan, a restart beginning and ending, and Open at Login all showed up without closing the menu, and the row chosen with the Down key stayed selected. |
 | Category icons in System Settings colors | 27.0.1 (26A434) | December 30, 2026. Looked at in screenshots of the open menu, light and dark. Every symbol is within 0.25 points of the middle of its square. Increase Contrast, Reduce Transparency and macOS 15 not tried. |
 | Typing, Down, Return and Esc after the icon change | 27.0.1 (26A434) | December 30, 2026. Works. The keyboard is in the search field when the menu opens, and the home screen is drawn before the first opening. |
+| ⌘A and ⌘V in the search field | 27.0.1 (26A434) | December 30, 2026. Works in 3 of 3 runs; before, ⌘A did nothing. ⌘C and ⌘X only checked to reach the text, so that the clipboard stayed as it was. |
+| Esc right after typing | 27.0.1 (26A434) | December 30, 2026. VoiceOver would hear only the home screen. Before, it also got "20 results" 0.6 seconds later. Read from the app's announcements, not from VoiceOver. |
+| Tooltips of service rows | 27.0.1 (26A434) | December 30, 2026. AppKit's tooltip area is still there after drawing; before, the row removed it. The tooltip itself and the pointer's highlight not yet looked at with a real mouse. |
+| Typing right after the menu opens | 27.0.1 (26A434) | December 30, 2026. The keys arrived in 11 of 12 runs of this version. In one, plain keys didn't reach the field while ⌘ keys did. It didn't happen again, and its cause is unknown. |
 
 ## Onboarding
 
