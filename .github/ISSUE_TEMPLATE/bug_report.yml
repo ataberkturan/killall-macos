@@ -1,0 +1,43 @@
+name: Bug report
+description: A service didn't restart, or the app did something wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what the app showed.
+    validations:
+      required: true
+  - type: input
+    id: service
+    attributes:
+      label: Service
+      description: The name in the menu, if the problem is about one.
+      placeholder: Audio
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      description: From Apple menu › About This Mac.
+      placeholder: "27.0.1"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: KillAll version
+      description: From About KillAll in the menu, or the commit you built.
+      placeholder: "0.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where is your copy from?
+      options:
+        - Homebrew
+        - The releases page
+        - I built it myself
+    validations:
+      required: true
