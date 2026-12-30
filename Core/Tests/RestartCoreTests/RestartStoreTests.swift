@@ -14,11 +14,12 @@ struct RestartStoreTests {
 
     private func makeStore(
         changing changes: [String: Availability] = [:],
+        updates: StubUpdates? = nil,
         restart: @escaping @Sendable (Service) async -> RestartOutcome = { _ in .restarted }
     ) async -> RestartStore {
         let ready = Dictionary(uniqueKeysWithValues: catalog.services.map { ($0.id, Availability.ready) })
         let stub = StubService(states: ready.merging(changes) { $1 }, onRestart: restart)
-        let store = RestartStore(catalog: catalog, service: stub, loginItem: StubLoginItem())
+        let store = RestartStore(catalog: catalog, service: stub, loginItem: StubLoginItem(), updates: updates)
         await store.refresh()
         return store
     }
@@ -214,6 +215,130 @@ struct RestartStoreTests {
         #expect(await scans.value == 1)
     }
 
+    // MARK: - Updates
+    @Test func storeShowsTheVersionThatWasFound() async {
+        let updates = StubUpdates(), store = await makeStore(updates: updates)
+        #expect(store.canUpdate && store.availableVersion == nil)
+        updates.onVersionChange("0.2")
+        #expect(store.availableVersion == "0.2")
+        updates.onVersionChange(nil) // skipped or withdrawn
+        #expect(store.availableVersion == nil)
+    }
+
+    @Test func checkingAsksTheUpdateService() async {
+        let updates = StubUpdates(), store = await makeStore(updates: updates)
+        store.checkForUpdates()
+        #expect(updates.checks == 1)
+    }
+
+    @Test func copyWithoutUpdatesCanNotCheck() async {
+        let store = await makeStore()
+        #expect(!store.canUpdate)
+        store.checkForUpdates()
+        #expect(store.availableVersion == nil)
+    }
+
+    @Test func updateInstallsAtOnceWhenNothingHoldsIt() async {
+        let updates = StubUpdates(), store = await makeStore(updates: updates)
+        var installed = 0
+        updates.onInstall { installed += 1 }
+        #expect(installed == 1)
+        await store.holdingUpdates {}
+        #expect(installed == 1)
+    }
+
+    /// Quitting in the middle would lose the restarts that are left and the alert about them.
+    @Test(.timeLimit(.minutes(1))) func updateWaitsForTheLastOfOverlappingHolds() async {
+        let updates = StubUpdates(), store = await makeStore(updates: updates)
+        let firstGate = Gate(), secondGate = Gate()
+        var installed = 0
+        async let first: Void = store.holdingUpdates { await firstGate.pass() }
+        async let second: Void = store.holdingUpdates { await secondGate.pass() }
+        await firstGate.waitUntilReached()
+        await secondGate.waitUntilReached()
+
+        updates.onInstall { installed += 1 }
+        #expect(installed == 0)
+        await firstGate.open()
+        await first
+        #expect(installed == 0)
+        await secondGate.open()
+        await second
+        #expect(installed == 1)
+
+        await store.holdingUpdates {}
+        #expect(installed == 1)
+    }
+
+    /// Cancel in the confirmation.
+    @Test func actionThatRestartsNothingReleasesTheUpdateToo() async {
+        let updates = StubUpdates(), store = await makeStore(updates: updates)
+        var installed = 0
+        await store.holdingUpdates {
+            updates.onInstall { installed += 1 }
+            #expect(installed == 0)
+        }
+        #expect(installed == 1)
+    }
+
+    /// The installer's quit arrives a moment after the installation was released, and a restart can begin in between.
+    @Test(.timeLimit(.minutes(1))) func quitOfAReleasedUpdateWaitsForTheLastHold() async {
+        let updates = StubUpdates(), store = await makeStore(updates: updates)
+        let firstGate = Gate(), secondGate = Gate()
+        var quits = 0
+        #expect(!store.isInstalling)
+        updates.onInstall {}
+        #expect(store.isInstalling)
+        #expect(!store.holdsQuit { quits += 1 }) // nothing to wait for
+
+        async let first: Void = store.holdingUpdates { await firstGate.pass() }
+        async let second: Void = store.holdingUpdates { await secondGate.pass() }
+        await firstGate.waitUntilReached()
+        await secondGate.waitUntilReached()
+        #expect(store.holdsQuit { quits += 1 })
+        #expect(store.holdsQuit { quits += 1 }) // asked twice, still one quit
+        await firstGate.open()
+        await first
+        #expect(quits == 0)
+        await secondGate.open()
+        await second
+        #expect(quits == 1)
+
+        #expect(!store.holdsQuit { quits += 1 }) // the quit that was resumed goes through
+        await store.holdingUpdates {}
+        #expect(quits == 1)
+    }
+
+    /// A renewal takes the helper out and registers it again. A quit in between would leave it out.
+    @Test(.timeLimit(.minutes(1)), arguments: [true, false])
+    func updateWaitsForTheHelpersRegistration(isRenewal: Bool) async {
+        let updates = StubUpdates(), gate = Gate()
+        let service = StubService(states: [:], onApproval: { await gate.pass() })
+        let store = RestartStore(catalog: catalog, service: service, loginItem: StubLoginItem(), updates: updates)
+        var installed = 0
+        async let request: Void = isRenewal ? store.renewHelperRegistration() : store.requestHelperApproval()
+        await gate.waitUntilReached()
+        updates.onInstall { installed += 1 }
+        #expect(installed == 0)
+        await gate.open()
+        await request
+        #expect(installed == 1)
+    }
+
+    /// Quit in the menu and logging out. An installation that still waits doesn't change that.
+    @Test func quitWithoutAReleasedUpdateIsNeverHeld() async {
+        let updates = StubUpdates(), store = await makeStore(updates: updates)
+        var quits = 0
+        #expect(!store.holdsQuit { quits += 1 })
+        await store.holdingUpdates {
+            #expect(!store.holdsQuit { quits += 1 })
+            updates.onInstall {}
+            #expect(!store.isInstalling)
+            #expect(!store.holdsQuit { quits += 1 })
+        }
+        #expect(quits == 0)
+    }
+
     // MARK: - Confirmation
     @Test func disruptiveServiceIsConfirmedOnce() async throws {
         let store = await makeStore(), finder = try service("Finder")
@@ -271,6 +396,37 @@ private actor StubLoginItem: LoginItemService {
 }
 
 private struct Refused: Error {}
+
+@MainActor
+private final class StubUpdates: UpdateService {
+    var onVersionChange: (String?) -> Void = { _ in }
+    var onInstall: (@escaping @MainActor () -> Void) -> Void = { _ in }
+    var checks = 0
+    func checkForUpdates() { checks += 1 }
+}
+
+/// Holds a restart until it is opened.
+private actor Gate {
+    private var held: CheckedContinuation<Void, Never>?
+    private var waiter: CheckedContinuation<Void, Never>?
+
+    func pass() async {
+        await withCheckedContinuation {
+            held = $0
+            waiter?.resume()
+            waiter = nil
+        }
+    }
+
+    func waitUntilReached() async {
+        if held == nil { await withCheckedContinuation { waiter = $0 } }
+    }
+
+    func open() {
+        held?.resume()
+        held = nil
+    }
+}
 
 /// Looks at the store while a restart is in flight.
 @MainActor

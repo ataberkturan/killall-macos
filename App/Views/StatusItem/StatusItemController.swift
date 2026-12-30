@@ -21,6 +21,7 @@ final class StatusItemController: NSObject {
     private var isIgnoringRepeatedClicks = false
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let openAtLogin = NSMenuItem()
+    private let update = NSMenuItem()
 
     // MARK: - Initialization
     init(store: RestartStore, menuState: MenuState, alerts: RestartAlerts) {
@@ -40,6 +41,7 @@ final class StatusItemController: NSObject {
         statusItem.button?.target = self
         statusItem.button?.action = #selector(bringAlertForward)
         alerts.onPresent = { [weak self] isPresented in self?.statusItem.menu = isPresented ? nil : self?.menu }
+        alerts.isInstallingUpdate = { [weak store] in store?.isInstalling ?? false }
         observeStore()
     }
 
@@ -97,24 +99,32 @@ final class StatusItemController: NSObject {
         content.select(menuState.selection)
     }
 
-    /// Alerts and results only make sense once the menu is gone.
+    /// Alerts and results only make sense once the menu is gone. An update waits until the last of them is over.
     private func closeMenu(then action: @escaping (StatusItemController) async -> Void) {
         menu.cancelTracking()
-        Task { await action(self) }
+        Task { await store.holdingUpdates { await action(self) } }
     }
 
     /// A restart can end, and a look at the Mac can arrive, while the menu is open.
     private func observeStore() {
-        let changes = store.changes(of: { StoreView(restarting: $0.restarting, availability: $0.availability, opensAtLogin: $0.opensAtLogin) })
+        let changes = store.changes(of: {
+            StoreView(restarting: $0.restarting, availability: $0.availability, opensAtLogin: $0.opensAtLogin,
+                      availableVersion: $0.availableVersion)
+        })
         Task { [weak self] in
             for await view in changes {
                 self?.openAtLogin.state = view.opensAtLogin ? .on : .off
+                self?.showUpdate(to: view.availableVersion)
                 self?.redrawFromStore()
             }
         }
     }
 
-    /// Drawing selects a row again, which would be a second highlight while the keyboard is on Open at Login, About or Quit.
+    private func showUpdate(to version: String?) {
+        update.title = version.map { String(localized: "Update to \($0)…") } ?? String(localized: "Check for Updates…")
+    }
+
+    /// Drawing selects a row again, which would be a second highlight while the keyboard is on a standard item.
     private func redrawFromStore() {
         showContent()
         let isOnStandardItem = menu.highlightedItem.map { $0.view == nil } ?? false
@@ -132,18 +142,23 @@ final class StatusItemController: NSObject {
         menu.addItem(.separator())
         openAtLogin.title = String(localized: "Open at Login")
         openAtLogin.action = #selector(toggleOpenAtLogin)
+        update.action = #selector(checkForUpdates)
+        update.isEnabled = store.canUpdate
         let about = NSMenuItem(title: String(localized: "About \(appName)"), action: #selector(showAbout), keyEquivalent: "")
         let quit = NSMenuItem(title: String(localized: "Quit \(appName)"), action: #selector(NSApplication.terminate), keyEquivalent: "q")
         openAtLogin.target = self
+        update.target = self
         about.target = self
         quit.target = NSApp
-        [openAtLogin, about, quit].forEach(menu.addItem)
+        [openAtLogin, update, about, quit].forEach(menu.addItem)
     }
 
     @objc private func toggleOpenAtLogin() {
         let isOn = !store.opensAtLogin
         Task { await alerts.setOpensAtLogin(isOn, in: store) }
     }
+
+    @objc private func checkForUpdates() { store.checkForUpdates() }
 
     @objc private func bringAlertForward() { NSApp.bringForward() }
 
@@ -179,4 +194,5 @@ private struct StoreView {
     var restarting: Set<String>
     var availability: [String: Availability]
     var opensAtLogin: Bool
+    var availableVersion: String?
 }

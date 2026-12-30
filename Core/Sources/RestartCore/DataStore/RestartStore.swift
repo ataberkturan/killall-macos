@@ -13,6 +13,16 @@ public final class RestartStore {
     public private(set) var helper: HelperStatus = .notRegistered
     public private(set) var loginItem = LoginItemStatus.disabled
     public var opensAtLogin: Bool { loginItem == .enabled }
+    /// A newer version of the app, as people see it.
+    public private(set) var availableVersion: String?
+    /// False for copies that can't be updated.
+    public var canUpdate: Bool { updates != nil }
+    /// How many actions an update has to wait for. See `holdingUpdates`.
+    private var holds = 0
+    /// An installation has been released. The quit that follows belongs to it.
+    public private(set) var isInstalling = false
+    /// The installation, or the quit it causes, that waits for the last hold.
+    private var waiting: (@MainActor () -> Void)?
     private var confirmed: Set<String> = []
     private var scans = 0
     /// The number of the scan the state above comes from.
@@ -20,12 +30,17 @@ public final class RestartStore {
     private let catalog: Catalog
     private let service: any RestartService
     private let loginItemService: any LoginItemService
+    private let updates: (any UpdateService)?
 
     // MARK: - Initialization
-    public init(catalog: Catalog, service: any RestartService, loginItem: any LoginItemService) {
+    public init(catalog: Catalog, service: any RestartService, loginItem: any LoginItemService,
+                updates: (any UpdateService)? = nil) {
         self.catalog = catalog
         self.service = service
         loginItemService = loginItem
+        self.updates = updates
+        updates?.onVersionChange = { [weak self] in self?.availableVersion = $0 }
+        updates?.onInstall = { [weak self] in self?.install($0) }
     }
 
     // MARK: - Methods
@@ -90,14 +105,19 @@ public final class RestartStore {
     }
 
     public func requestHelperApproval() async {
-        await service.requestHelperApproval()
-        await refresh()
+        await holdingUpdates {
+            await service.requestHelperApproval()
+            await refresh()
+        }
     }
 
-    /// Call it when someone may have turned the helper on again in System Settings.
+    /// Call it when someone may have turned the helper on again in System Settings. The helper is taken out and registered
+    /// anew, so an update that quit the app in between would leave it out.
     public func renewHelperRegistration() async {
-        await service.renewHelperRegistration()
-        await refreshHelperStatus()
+        await holdingUpdates {
+            await service.renewHelperRegistration()
+            await refreshHelperStatus()
+        }
     }
 
     /// Throws `LoginItemError.requiresApproval` when it is turned off in System Settings, whatever error macOS gave.
@@ -114,4 +134,35 @@ public final class RestartStore {
     }
 
     public func openLoginItemSettings() async { await loginItemService.openSettings() }
+
+    public func checkForUpdates() { updates?.checkForUpdates() }
+
+    /// Runs something an update must not cut off: what a choice in the menu starts, with its confirmation and its result, a
+    /// change of the helper's registration or of Open at Login. An update waits until it is over.
+    public func holdingUpdates(_ action: () async -> Void) async {
+        holds += 1
+        await action()
+        holds -= 1
+        guard holds == 0, let next = waiting else { return }
+        waiting = nil
+        next()
+    }
+
+    /// Whether a quit has to wait. Only an update that was released is held: Quit in the menu and logging out are not.
+    /// `resume` runs once the last hold is over.
+    public func holdsQuit(until resume: @escaping @MainActor () -> Void) -> Bool {
+        guard isInstalling, holds > 0 else { return false }
+        waiting = resume
+        return true
+    }
+
+    /// Installing quits the app, which must not cut off a restart or the alert about it. The quit comes a moment later,
+    /// from another process, so `holdsQuit` covers what begins in between.
+    private func install(_ install: @escaping @MainActor () -> Void) {
+        let release: @MainActor () -> Void = { [weak self] in
+            self?.isInstalling = true
+            install()
+        }
+        if holds == 0 { release() } else { waiting = release }
+    }
 }

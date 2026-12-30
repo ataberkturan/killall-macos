@@ -82,3 +82,50 @@ Approved and used only with a Debug build signed with Apple Development. The not
 | Registering again after an earlier approval | 27.0.1 (26A434) | Apple Development | December 29, 2026. macOS kept the approval and turned the helper on at once, but the app still opened System Settings. Turning the switch off there makes macOS quit the app. |
 | Notarizing 0.1 | 27.0.1 (26A434) | Developer ID | December 30, 2026. Apple accepted the build of `5428610` without issues. A copy marked as downloaded passes `spctl` as "Notarized Developer ID". |
 | Asking for the approval | 26.6.2 (25G83) | Developer ID | December 30, 2026. Opened from Finder. Not Now closes the onboarding, and choosing Audio brings the approval page back. KillAll is listed under Login Items & Extensions › App Background Activity. The run stopped before the switch was turned on. |
+
+## Updates
+
+No version has been published, so **no update has come from GitHub yet**. "Scratch copy" means a copy of the project
+outside the repository, with its own bundle identifier. Its menu was driven by queued `NSEvent`s. Restarts, Open at Login
+and, except in the "Whole update" rows, bringing the app forward were stand-ins. Where the focus goes afterwards was never
+checked.
+
+For the "Whole update" rows two versions of the scratch copy were archived and exported like a release, signed with
+Developer ID but not notarized. The feed was signed with a throwaway key and came from a server on the same Mac. Code in
+the copy pressed the buttons in Sparkle's windows. The helper was not registered.
+
+| Check | macOS | Result |
+|---|---|---|
+| Menu item, with a stand-in updater | 27.0.1 (26A434) | December 30, 2026. Scratch copy, ad hoc. Between Open at Login and About; the title changes to Update to 0.2… and back. A change while the menu is open leaves the highlight where it was. Down, Up, Return and Esc work past it. An item that can't update is disabled and skipped. Accessibility role, title and label read inside the app. Light and dark looked at in images drawn from the menu. |
+| Install during a restart, with a stand-in updater | 27.0.1 (26A434) | December 30, 2026. Scratch copy. An installation chosen while the confirmation is open waits for the answer, also for Cancel, and after Restart for the result. |
+| The quit of an update that was already released | 27.0.1 (26A434) | December 30, 2026. Scratch copy, the quit event sent from another process as Sparkle does. During a restart, a Restart All, a confirmation or a failure alert the app stays until that is over, then quits by itself. A success has no alert, so it quits as soon as the checkmark appears. With nothing going on it quits at once. |
+| Quitting during a restart without an update | 27.0.1 (26A434) | December 30, 2026. Scratch copy. The app quits at once, also when an installation is still waiting. While a confirmation is open macOS refuses the quit, as before. |
+| Daily check with Sparkle 2.11.2 | 27.0.1 (26A434) | December 30, 2026. Scratch copy without the key and the signature settings, its feed answered inside the app. A found version is reported without a window, and the next check is scheduled a day later. A withdrawn version is cleared; a feed that can't be loaded keeps it. |
+| Update window from the menu item's method | 27.0.1 (26A434) | December 30, 2026. Same setup, the method called directly. Opens with the newest version. Later keeps it, Skip clears it, and the next daily check doesn't report the skipped version. |
+| Asking while Sparkle is busy | 27.0.1 (26A434) | December 30, 2026. Same setup. A request during a daily check, or while the next one is scheduled, waits and then opens one window, or one error alert if the feed fails. |
+| Whole update | 27.0.1 (26A434) | December 30, 2026. The daily check found 0.0.2 without a window. Install Update, then Install and Relaunch, replaced the app, and the new version started by itself. |
+| Whole update, Install during a restart | 27.0.1 (26A434) | December 30, 2026. A stand-in restart of 4 s finished first, then the app updated and relaunched. |
+| Whole update, a restart begun after the install was released | 27.0.1 (26A434) | December 30, 2026. The installer's quit was held for the 4 s of the restart. Then the app quit by itself, updated and relaunched. |
+| Whole update, one changed byte in the zip, or changed notes in the feed | 27.0.1 (26A434) | December 30, 2026. Both refused as improperly signed, and the old version stayed. The daily check of the changed feed showed nothing. |
+| Whole update, no newer version, and no connection | 27.0.1 (26A434) | December 30, 2026. The daily check showed nothing. Asking said that the newest version is installed, or named the error. |
+| Archive and export | 27.0.1 (26A434) | December 30, 2026. All 7 programs in the exported app, on both architectures, are signed with the team's Developer ID, hardened runtime and a timestamp. Not notarized or launched. |
+| Ad hoc Release build | 27.0.1 (26A434) | December 30, 2026. With the hardened runtime it quits at launch, because macOS refuses to load Sparkle. With `ENABLE_HARDENED_RUNTIME=NO` it launches. |
+
+Still open before the first release:
+
+- The updates key exists since December 30, 2026, and its public half is in `Support/Info.plist`. The private key still has
+  to be backed up.
+- With two test versions published from the public repository, on a Mac or virtual machine where that is fine: the daily
+  check opens no window and the menu offers the newer one; Later keeps it and Skip clears it; Install replaces and
+  relaunches the app and the menu bar icon comes back.
+- **A system service restarts after an update without a new approval.**
+- With a real restart: whether the success checkmark is seen before the relaunch.
+- A copy opened from Downloads says it has to be moved.
+- Open at Login survives an update.
+- A second logged-in user whose old copy meets the new helper.
+- The update window stays open while an install waits.
+- What the release notes look like in Sparkle's window.
+- Notarizing a build with Sparkle in it, and `generate_appcast` signing with the real key.
+- The new menu item with a real keyboard, a real pointer and VoiceOver, and focus going back when the update window closes.
+
+Still to be tried after release 0.1: the `latest` address returns the new `appcast.xml`.

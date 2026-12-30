@@ -6,6 +6,8 @@ final class RestartAlerts {
     // MARK: - Properties
     /// Called with true before an alert opens and with false once it has closed. The menu stays shut in between.
     var onPresent: (Bool) -> Void = { _ in }
+    /// Whether an update is about to quit the app.
+    var isInstallingUpdate: () -> Bool = { false }
 
     // MARK: - Methods
     func confirm(_ service: Service) async -> Bool {
@@ -40,11 +42,15 @@ final class RestartAlerts {
     }
 
     /// Changes Open at Login and says so when that fails. For the menu and the onboarding.
+    ///
+    /// An update waits for it: macOS would refuse the quit behind the open alert, and the update would never be installed.
     func setOpensAtLogin(_ isOn: Bool, in store: RestartStore) async {
-        do {
-            try await store.setOpensAtLogin(isOn)
-        } catch {
-            if await showLoginItemFailure(error) { await store.openLoginItemSettings() }
+        await store.holdingUpdates {
+            do {
+                try await store.setOpensAtLogin(isOn)
+            } catch {
+                if await showLoginItemFailure(error) { await store.openLoginItemSettings() }
+            }
         }
     }
 
@@ -82,7 +88,11 @@ final class RestartAlerts {
         onPresent(true)
         // Runs once the alert is on screen. Before that macOS doesn't let the app come forward.
         RunLoop.main.perform(inModes: [.modalPanel]) { MainActor.assumeIsolated { NSApp.bringForward() } }
-        let response = alert.runModal()
+        // While a question is open AppKit refuses a quit without asking the app, and the update would never be installed.
+        if isInstallingUpdate() { alert.window.preventsApplicationTerminationWhenModal = false }
+        // A quit that gets through closes the alert, even when the app then holds that quit back. So it is shown again.
+        var response = alert.runModal()
+        while response == .abort { response = alert.runModal() }
         onPresent(false)
         if !wasActive { NSApp.giveFocusBack() }
         escape.map(NSEvent.removeMonitor)
