@@ -297,7 +297,8 @@ These need a team-signed build, an administrator, and changes in System Settings
 - [ ] Not Now, then choose Audio in the menu: page 3 opens. After Ready, choosing Audio again restarts it (the owner agrees to the sound cutting out).
 - [ ] Turn the switch off while page 3 is open (macOS quits the app), reopen it: page 3 is there.
 - [x] Approval remembered from earlier (`--unregister-helper`, then onboarding): Ready without System Settings opening.
-- [ ] The switch is turned off and on again: macOS 27.0.1 keeps answering `requiresApproval`. After System Settings quits or the window is clicked, `HelperClient.renewRegistration()` has to bring Ready.
+- [x] The switch is turned off and on again with System Settings already open: Ready, and the window comes back.
+- [ ] The same when macOS 27.0.1 keeps answering `requiresApproval`: after System Settings quits or the window is clicked, `HelperClient.renewRegistration()` has to bring Ready. It didn't happen in the last trial.
 - [ ] Open at Login from the Ready checkbox: on, off, and the menu item agrees. Then remove KillAll from the Open at Login list in System Settings and note which status the app reports; if it is `requiresApproval`, check the new alert.
 - [ ] VoiceOver: the title is read when a page changes, the picture is skipped, and the approval is announced.
 - [ ] macOS 26 as well as 27, if a Mac or VM with 26 is at hand; the menu checks were run on 26.6.2 before.

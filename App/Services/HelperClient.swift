@@ -31,6 +31,8 @@ actor HelperClient: PrivilegedHelper {
     /// Registering again can cost the administrator's approval, so it is tried once per launch.
     private var hasRepaired = false
     private var isRenewing = false
+    /// macOS turned the last registration down, so launchd may not have the helper even when the status is "enabled".
+    private var wasRefused = false
     /// Shared by requests that overlap, so that one can't drop the connection another is waiting on.
     private var connecting: Task<Bool, Never>?
     private var stopsInFlight = 0
@@ -39,36 +41,34 @@ actor HelperClient: PrivilegedHelper {
     func status() -> HelperStatus {
         guard isSupportedBuild else { return .unsupportedBuild }
         // In between, macOS says "not registered" and then "enabled" before launchd has the helper.
-        if isRenewing { return .requiresApproval }
-        return switch daemon.status {
-        case .enabled: .enabled
-        case .requiresApproval: .requiresApproval
-        case .notRegistered, .notFound: .notRegistered
-        @unknown default: .notRegistered
+        return isRenewing ? .requiresApproval : currentStatus()
+    }
+
+    private func currentStatus() -> HelperStatus {
+        switch daemon.status {
+        case .enabled:
+            // Allowed since it was refused. Registering once more hands it to launchd, and does nothing if it is there.
+            if wasRefused { registerDaemon() }
+            return wasRefused ? .requiresApproval : .enabled
+        case .requiresApproval: return .requiresApproval
+        case .notRegistered, .notFound: return .notRegistered
+        @unknown default: return .notRegistered
         }
     }
 
     func register() {
-        guard isSupportedBuild else { return }
+        // The renewal registers by itself, and a request in between would start its wait again.
+        guard isSupportedBuild, !isRenewing else { return }
         registerDaemon()
     }
 
     /// When the switch in System Settings was turned off and on again, macOS 27.0.1 keeps refusing the helper: it allows
-    /// the helper's own record, but still answers `requiresApproval`. Registering anew clears that. The first attempt is
-    /// refused all the same, the status follows a moment later, and only the next one hands the helper to launchd.
+    /// the helper's own record, but still answers `requiresApproval`. Registering anew clears that.
     func renewRegistration() async {
         guard isSupportedBuild, !isRenewing else { return }
         isRenewing = true
         defer { isRenewing = false }
-        dropConnection()
-        try? await daemon.unregister()
-        registerDaemon()
-        for _ in 0..<4 {
-            try? await Task.sleep(for: .milliseconds(500))
-            guard daemon.status == .enabled else { continue }
-            registerDaemon()
-            return
-        }
+        await registerAnew()
     }
 
     func openSettings() {
@@ -111,10 +111,8 @@ actor HelperClient: PrivilegedHelper {
         guard !hasRepaired, stopsInFlight == 0 else { return false }
         hasRepaired = true
         log.notice("The helper didn't answer with this build. Registering it again.")
-        dropConnection()
-        try? await daemon.unregister()
-        registerDaemon()
-        guard daemon.status == .enabled else { return false }
+        await registerAnew()
+        guard currentStatus() == .enabled else { return false }
         return await handshake()
     }
 
@@ -132,10 +130,25 @@ actor HelperClient: PrivilegedHelper {
         return false
     }
 
+    /// macOS answers `unregister()` at once but applies it about half a second after the last request. Until then it
+    /// refuses to register the helper, and every further request starts that wait again. So this leaves it alone for a
+    /// second. While the switch is off this ends with `requiresApproval`.
+    private func registerAnew() async {
+        dropConnection()
+        for _ in 0..<3 {
+            try? await daemon.unregister()
+            try? await Task.sleep(for: .seconds(1))
+            registerDaemon()
+            if currentStatus() != .notRegistered { return }
+        }
+    }
+
     private func registerDaemon() {
         do {
             try daemon.register()
+            wasRefused = false
         } catch {
+            wasRefused = true
             // Expected until an administrator allows it: kSMErrorLaunchDeniedByUser. The status says the rest.
             log.notice("Registering the helper: \(error.localizedDescription, privacy: .public)")
         }
