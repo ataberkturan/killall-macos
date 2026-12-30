@@ -50,6 +50,42 @@ struct SystemRestartServiceTests {
                                     index: { index }, fileExists: { !missing.contains($0) }, sleep: { [system] in system.sleep($0) })
     }
 
+    // MARK: - Approval
+    /// Statuses in the order the helper gives them, then how often it is registered and System Settings is opened.
+    @Test(arguments: [
+        ([HelperStatus.notRegistered, .requiresApproval], 1, 1),
+        // macOS remembered an earlier approval. Opening System Settings would show a switch that is already on.
+        ([.notRegistered, .enabled], 1, 0),
+        ([.requiresApproval], 0, 1),
+        ([.enabled], 0, 0),
+        ([.unsupportedBuild], 0, 0),
+        // Registering didn't take, so System Settings has nothing to show.
+        ([.notRegistered, .notRegistered], 1, 0),
+    ])
+    func approvalOpensSettingsOnlyWhenSomeoneHasToAllowIt(statuses: [HelperStatus], registrations: Int, openings: Int) async {
+        let helper = ScriptedHelper(statuses), index = index
+        let service = SystemRestartService(catalog: catalog, lookup: system, stopper: ServiceStopper(system), helper: helper,
+                                           user: 501, index: { index })
+        await service.requestHelperApproval()
+        #expect(await helper.registrations == registrations)
+        #expect(await helper.openings == openings)
+    }
+
+    /// Only a registration that is waiting for the approval is renewed. An enabled helper may be in the middle of a stop.
+    @Test(arguments: [(HelperStatus.requiresApproval, 1), (.enabled, 0), (.notRegistered, 0), (.unsupportedBuild, 0)])
+    func onlyAWaitingRegistrationIsRenewed(status: HelperStatus, renewals: Int) async {
+        let helper = ScriptedHelper([status]), index = index
+        let service = SystemRestartService(catalog: catalog, lookup: system, stopper: ServiceStopper(system), helper: helper,
+                                           user: 501, index: { index })
+        await service.renewHelperRegistration()
+        #expect(await helper.renewals == renewals)
+        #expect(await helper.openings == 0)
+    }
+
+    @Test func helperStatusComesFromTheHelper() async {
+        #expect(await make(helper: .requiresApproval).helperStatus() == .requiresApproval)
+    }
+
     // MARK: - Availability
     @Test func ownRunningServiceIsReady() async {
         system.add(dockPath, pid: 10)
@@ -292,7 +328,9 @@ struct FakeHelper: PrivilegedHelper {
     var handler: HelperRequestHandler
 
     func status() async -> HelperStatus { status }
-    func requestApproval() async {}
+    func register() async {}
+    func renewRegistration() async {}
+    func openSettings() async {}
 
     func stop(label: String) async -> HelperReply? {
         switch mode {
@@ -307,4 +345,20 @@ struct FakeHelper: PrivilegedHelper {
             return reply
         }
     }
+}
+
+/// Answers with the next status each time and stays on the last one.
+private actor ScriptedHelper: PrivilegedHelper {
+    private var statuses: [HelperStatus]
+    var registrations = 0
+    var renewals = 0
+    var openings = 0
+
+    init(_ statuses: [HelperStatus]) { self.statuses = statuses }
+
+    func status() -> HelperStatus { statuses.count > 1 ? statuses.removeFirst() : statuses.first ?? .notRegistered }
+    func register() { registrations += 1 }
+    func renewRegistration() { renewals += 1 }
+    func openSettings() { openings += 1 }
+    func stop(label: String) -> HelperReply? { nil }
 }

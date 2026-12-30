@@ -7,6 +7,10 @@ public protocol RestartService: Sendable {
     /// Catalog services first, then running services outside the catalog as of the last scan.
     func search(_ query: String) -> [Service]
     func restart(_ service: Service) async -> RestartOutcome
-    /// Registers the helper and opens System Settings where an administrator allows it.
+    /// The helper's status alone, without reading the process table.
+    func helperStatus() async -> HelperStatus
+    /// Registers the helper and, if someone still has to allow it, opens System Settings there.
     func requestHelperApproval() async
+    /// Lets an approval take effect that macOS has recorded but not applied to the helper.
+    func renewHelperRegistration() async
 }

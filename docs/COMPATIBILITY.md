@@ -25,6 +25,41 @@ mouse and keyboard.
 | Return and Esc in an alert, with another app in front | 27.0.1 (26A434) | December 29, 2026. Both close it, and the other app is in front again. |
 | Clicking the menu bar icon while an alert is open | 27.0.1 (26A434) | December 29, 2026. The menu stays shut and the alert comes forward. |
 
+## Onboarding
+
+Run in the real window and menu controller with a stand-in backend (no real helper, nothing restarted) and queued
+`NSEvent`s, on an ad hoc build.
+
+| Check | macOS | Result |
+|---|---|---|
+| All pages with Return and with clicks, Back, waiting, Ready, Done | 27.0.1 (26A434) | December 29, 2026. Works. Finished onboarding doesn't open again. |
+| Approval arrives while another app is in front | 27.0.1 (26A434) | December 29, 2026. The page changes to Ready and the app doesn't take the focus. |
+| The app quits on the approval page | 27.0.1 (26A434) | December 29, 2026. The next launch opens the approval page. |
+| A service that needs the helper is chosen | 27.0.1 (26A434) | December 29, 2026. The approval page opens in front. |
+| Esc and ⌘W | 27.0.1 (26A434) | December 29, 2026. Both close the window, and the other app is in front again. |
+| Held Return and a triple click on Continue | 27.0.1 (26A434) | December 29, 2026. Each moves on one page only and nothing is requested. |
+| Tab order | 27.0.1 (26A434) | December 29, 2026. Read from the key view loop: every button and the checkbox is in it. Not yet tried with a real keyboard. |
+| Ad hoc build | 27.0.1 (26A434) | December 29, 2026. The approval page is skipped and Ready says this copy can't restart system services. |
+| Light and dark mode | 27.0.1 (26A434) | December 29, 2026. Looked at in screenshots. |
+
+With the real helper, on a Debug build signed with Apple Development and installed in Applications:
+
+| Check | macOS | Result |
+|---|---|---|
+| First approval ever | 27.0.1 (26A434) | December 30, 2026. The button opened System Settings. Within about a second of the approval the page changed to Ready, with System Settings still open, so a running app does see the status change. |
+| Approval macOS remembered | 27.0.1 (26A434) | December 29 and 30, 2026. Ready at once, and System Settings stays closed. |
+| Switch turned off, then on again | 27.0.1 (26A434) | December 30, 2026. Failed twice: macOS took the approval but kept answering `requiresApproval`. The app then registered anew when System Settings quit, but at once, and macOS refused that too: it applies `unregister()` about half a second after the last request, and every further request starts that wait again. With a second between the two steps the helper was back in 6 of 6 runs from a loaded helper (registering at once: 0 of 2). Tried with the switch and System Settings already open: the window came back with Ready. macOS started the helper by itself that time, so **the app's renewal has not yet been needed with the real switch**. |
+| Open at Login from the Ready page | 27.0.1 (26A434) | December 30, 2026. macOS registered the login item. It outlives deleting the app, and the next first launch then skips the onboarding, as for anyone who already uses the app. |
+| Accessibility of the onboarding | 27.0.1 (26A434) | December 30, 2026. Checked inside the app with a stand-in backend and simulated settings; no system setting was changed. Accessibility tree: only texts and working controls, in reading order. Tab and Shift-Tab go through every control on every page, Space toggles Open at Login, Esc closes. Reduce Motion: no fade and no typing. Increase Contrast, light and dark: texts readable, nothing clipped. |
+| Coming back from System Settings | 27.0.1 (26A434) | December 30, 2026. When System Settings quits, the window comes to the front and takes the keyboard; before, it stayed behind the app used last. Run twice with a stand-in approval and once with the real one, where it took about a second. It also returns when System Settings was opened without the app's button (3 runs, no approval). |
+
+macOS drops its record of the approval only while the app is gone from the disk. To test a first launch again: run
+`KillAll --unregister-helper` (Debug builds), delete the app, open Login Items & Extensions, wait for "Garbage collection complete" from `backgroundtaskmanagementd`
+in the log, and only then install.
+
+Still to be tried: the renewal after a real refused approval, the menu bar checkmark, Open at Login turned off in
+System Settings, VoiceOver itself, Tab with a real keyboard, the display settings switched on in System Settings, Reduce Transparency, and macOS 26.
+
 ## Helper
 
 Run with a Debug build signed with Apple Development, not notarized. A Release build with Developer ID is still to be tried.

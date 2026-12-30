@@ -61,7 +61,24 @@ public final class SystemRestartService: RestartService {
         catalogSearch.results(for: query) + ServiceSearch.others(state.withLock { $0.others }, matching: query)
     }
 
-    public func requestHelperApproval() async { await helper.requestApproval() }
+    // MARK: - Approval
+    public func helperStatus() async -> HelperStatus { await helper.status() }
+
+    /// System Settings is opened only when there is a switch to turn on. macOS can remember an earlier approval, and
+    /// someone sent there anyway would turn the switch off, which makes macOS quit the app.
+    public func requestHelperApproval() async {
+        var status = await helper.status()
+        if status == .notRegistered {
+            await helper.register()
+            status = await helper.status()
+        }
+        if status == .requiresApproval { await helper.openSettings() }
+    }
+
+    /// Only while the helper waits for the approval: renewing ends a running helper.
+    public func renewHelperRegistration() async {
+        if await helper.status() == .requiresApproval { await helper.renewRegistration() }
+    }
 
     // MARK: - Restarting
     public func restart(_ service: Service) async -> RestartOutcome {

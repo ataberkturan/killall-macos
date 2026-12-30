@@ -6,7 +6,9 @@ final class StatusItemController: NSObject {
     // MARK: - Properties
     let store: RestartStore
     let icon: StatusIcon
-    let alerts = RestartAlerts()
+    let alerts: RestartAlerts
+    /// A service that needs the helper was chosen. Returns false when this build can't use the helper.
+    var onApprovalNeeded: () -> Bool = { false }
     let menu = NSMenu()
     let searchRow = SearchFieldView()
     let content = MenuContentView()
@@ -21,9 +23,10 @@ final class StatusItemController: NSObject {
     private let openAtLogin = NSMenuItem()
 
     // MARK: - Initialization
-    init(store: RestartStore, menuState: MenuState) {
+    init(store: RestartStore, menuState: MenuState, alerts: RestartAlerts) {
         self.store = store
         self.menuState = menuState
+        self.alerts = alerts
         icon = StatusIcon(button: statusItem.button)
         super.init()
 
@@ -139,16 +142,10 @@ final class StatusItemController: NSObject {
 
     @objc private func toggleOpenAtLogin() {
         let isOn = !store.opensAtLogin
-        Task {
-            do {
-                try await store.setOpensAtLogin(isOn)
-            } catch {
-                await alerts.showLoginItemFailure(error)
-            }
-        }
+        Task { await alerts.setOpensAtLogin(isOn, in: store) }
     }
 
-    @objc private func bringAlertForward() { alerts.bringForward() }
+    @objc private func bringAlertForward() { NSApp.bringForward() }
 
     @objc private func showAbout() {
         NSApp.activate()

@@ -14,13 +14,6 @@ final class RestartAlerts {
                    buttons: [String(localized: "Restart"), String(localized: "Cancel")]) == .alertFirstButtonReturn
     }
 
-    /// Returns true when the person wants to open System Settings.
-    func askForApproval(_ service: Service) async -> Bool {
-        await run(title: String(localized: "Allow Restarting System Services?"),
-            text: String(localized: "\(service.name) is a system service. Approve \(appName) once in System Settings and system services restart without a password."),
-            buttons: [String(localized: "Open System Settings"), String(localized: "Not Now")]) == .alertFirstButtonReturn
-    }
-
     func showFailure(_ service: Service, _ failure: RestartFailure) async {
         let reason = switch failure {
         case .permissionDenied: String(localized: "macOS didn’t allow this service to be restarted.")
@@ -46,8 +39,24 @@ final class RestartAlerts {
             buttons: [String(localized: "OK")])
     }
 
-    func showLoginItemFailure(_ error: any Error) async {
+    /// Changes Open at Login and says so when that fails. For the menu and the onboarding.
+    func setOpensAtLogin(_ isOn: Bool, in store: RestartStore) async {
+        do {
+            try await store.setOpensAtLogin(isOn)
+        } catch {
+            if await showLoginItemFailure(error) { await store.openLoginItemSettings() }
+        }
+    }
+
+    /// Returns true when the person wants to open System Settings.
+    private func showLoginItemFailure(_ error: any Error) async -> Bool {
+        if case LoginItemError.requiresApproval = error {
+            return await run(title: String(localized: "Open at Login Is Turned Off in System Settings"),
+                text: String(localized: "Turn on \(appName) under Login Items & Extensions, then try again."),
+                buttons: [String(localized: "Open System Settings"), String(localized: "Cancel")]) == .alertFirstButtonReturn
+        }
         await run(title: String(localized: "Open at Login Couldn’t Be Changed"), text: error.localizedDescription, buttons: [String(localized: "OK")])
+        return false
     }
 
     /// Runs the alert from the run loop, not from the calling task. A modal alert inside a main-actor task holds up
@@ -72,24 +81,12 @@ final class RestartAlerts {
         let wasActive = NSApp.isActive
         onPresent(true)
         // Runs once the alert is on screen. Before that macOS doesn't let the app come forward.
-        RunLoop.main.perform(inModes: [.modalPanel]) { MainActor.assumeIsolated { self.bringForward() } }
+        RunLoop.main.perform(inModes: [.modalPanel]) { MainActor.assumeIsolated { NSApp.bringForward() } }
         let response = alert.runModal()
         onPresent(false)
-        if !wasActive { giveFocusBack() }
+        if !wasActive { NSApp.giveFocusBack() }
         escape.map(NSEvent.removeMonitor)
         return response
-    }
-
-    /// `activate()` is only a request, and macOS turns it down while another app is in front. The alert would then
-    /// be on screen while Return and Esc still go to that app.
-    func bringForward() { NSApp.activate(ignoringOtherApps: true) }
-
-    /// The app has no window to stay in front for, so the person goes on typing where they were. A menu bar app never
-    /// owns the menu bar, so its owner is the app used last, also when that changed while the alert was open.
-    private func giveFocusBack() {
-        guard NSApp.isActive, let previous = NSWorkspace.shared.menuBarOwningApplication, previous != .current else { return }
-        NSApp.yieldActivation(to: previous)
-        previous.activate(from: .current)
     }
 
     /// Esc presses the last button, which never does anything but close the alert. AppKit gives Esc only to a button
