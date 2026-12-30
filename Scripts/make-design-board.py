@@ -226,7 +226,7 @@ iconb = (f'<div style="width: 1180px; height: 400px; box-sizing: border-box; pad
          f'<div style="display: flex; gap: 36px">{shot("default","Default")}{shot("dark","Dark")}{shot("tinted","Tinted")}{shot("clear","Clear")}'
          f'<div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding-left: 20px"><span style="font-size: 13px; font-weight: 600; color: #1D1D1F">Menu bar template</span>'
          f'<div style="display: flex; align-items: flex-end; gap: 22px">{sizes}</div></div></div>'
-         f'<div style="font-size: 13px; line-height: 1.5; color: #3A3A3F; max-width: 760px">A gear whose ring is a restart arrow: the service and the restart are one shape. Two layers in Icon Composer, the cog and its hub, on an orange gradient.</div></div>')
+         f'<div style="font-size: 13px; line-height: 1.5; color: #3A3A3F; max-width: 760px">A gear whose ring is a restart arrow: the service and the restart are one shape. Two layers in Icon Composer, the cog and its hub, on a gray gradient.</div></div>')
 add("AppIcon.dc.html", "App icon", 0, 4400, 1180, 400, iconb)
 
 for i, (y, text) in enumerate([(-300, "Menu"), (1000, "States"), (2200, "Alerts"), (3000, "Light mode"), (4100, "App icon")]):

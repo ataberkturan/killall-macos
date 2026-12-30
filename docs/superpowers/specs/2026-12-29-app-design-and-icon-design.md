@@ -262,14 +262,14 @@ arrowhead. A dot in the center is the hub.
 | Part | Value |
 |---|---|
 | Canvas | 1024 × 1024 |
-| Background | Linear gradient, top `#FFB23E` to bottom `#F0600A` |
+| Background | Linear gradient, top `#A3A6AC` to bottom `#5E6167`. It was orange until December 30, 2026; the owner found that not serious enough for a system tool |
 | Group 1 (front) | `hub.svg`: the center dot, white |
 | Group 2 | `cog.svg`: the gear-arrow, white |
 | Both groups | Liquid Glass on, specular on, neutral shadow at 50%, translucency 35% |
 | Platforms | macOS |
 
-- Dark, Tinted and Clear come from Icon Composer's automatic appearances. They were rendered
-  and checked; no per-appearance overrides are set.
+- Tinted and Clear come from Icon Composer's automatic appearances. Dark has one override: the
+  drawing is a lighter gray, `#E4E6EA` to `#A3A6AC`, because the automatic one is too dim on black.
 - `Scripts/make-icon.py` writes the whole document and the menu bar glyph. Change geometry or
   color there and rerun it; don't hand-edit the SVGs.
 - In the Xcode project, add `AppIcon.icon` to the app target and set the app icon name to
