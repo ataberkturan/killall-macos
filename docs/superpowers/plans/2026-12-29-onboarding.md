@@ -296,14 +296,15 @@ These need a team-signed build, an administrator, and changes in System Settings
 - [ ] The switch is turned on while System Settings is in front: the page changes to Ready, KillAll does not take the focus, and the menu bar icon shows its checkmark. **This also settles whether a running app sees `SMAppService.status` change.** If it doesn't, `HelperClient.status()` creates a fresh `SMAppService.daemon` for each read; try that before anything else.
 - [ ] Not Now, then choose Audio in the menu: page 3 opens. After Ready, choosing Audio again restarts it (the owner agrees to the sound cutting out).
 - [ ] Turn the switch off while page 3 is open (macOS quits the app), reopen it: page 3 is there.
-- [ ] Approval remembered from earlier (`--unregister-helper`, then onboarding): Ready without System Settings opening.
+- [x] Approval remembered from earlier (`--unregister-helper`, then onboarding): Ready without System Settings opening.
+- [ ] The switch is turned off and on again: macOS 27.0.1 keeps answering `requiresApproval`. After System Settings quits or the window is clicked, `HelperClient.renewRegistration()` has to bring Ready.
 - [ ] Open at Login from the Ready checkbox: on, off, and the menu item agrees. Then remove KillAll from the Open at Login list in System Settings and note which status the app reports; if it is `requiresApproval`, check the new alert.
 - [ ] VoiceOver: the title is read when a page changes, the picture is skipped, and the approval is announced.
 - [ ] macOS 26 as well as 27, if a Mac or VM with 26 is at hand; the menu checks were run on 26.6.2 before.
 
 ## Not verified while planning
 
-- That `SMAppService.daemon.status` changes inside a running app when the switch is turned on. The spec expects it; nobody has watched it. Fallback above.
+- ~~That `SMAppService.daemon.status` changes inside a running app when the switch is turned on.~~ Seen on December 30, 2026. The fallback isn't needed.
 - That `SMAppService.mainApp` ever reports `requiresApproval`. The header says the status is returned "if the user revokes consent"; which action in System Settings does that for a main-app login item is unknown.
 - What the list is called on screen, see "The list's name".
 - That posting `.layoutChanged` makes VoiceOver read the title. If it doesn't, use `announce(_:)` with the title.

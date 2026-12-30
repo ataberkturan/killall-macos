@@ -55,6 +55,7 @@ private struct NoSignals: SignalSender {
 private struct NoHelper: PrivilegedHelper {
     func status() async -> HelperStatus { .notRegistered }
     func register() async {}
+    func renewRegistration() async {}
     func openSettings() async {}
     func stop(label: String) async -> HelperReply? { nil }
 }

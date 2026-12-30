@@ -151,6 +151,14 @@ struct RestartStoreTests {
         #expect(store.helper == .enabled)
     }
 
+    @Test func renewingTheRegistrationReadsTheStatusAgain() async {
+        let counter = Counter()
+        let store = RestartStore(catalog: catalog, service: StubService(states: [:], onApproval: { await counter.add() }), loginItem: StubLoginItem())
+        await store.renewHelperRegistration()
+        #expect(await counter.value == 1)
+        #expect(store.helper == .enabled)
+    }
+
     // MARK: - Open at Login
     @Test func openAtLoginFollowsTheSystem() async throws {
         let store = RestartStore(catalog: catalog, service: StubService(states: [:]), loginItem: StubLoginItem())
@@ -227,6 +235,7 @@ private struct StubService: RestartService {
     func restart(_ service: Service) async -> RestartOutcome { await onRestart(service) }
     func helperStatus() async -> HelperStatus { helper }
     func requestHelperApproval() async { await onApproval() }
+    func renewHelperRegistration() async { await onApproval() }
 }
 
 private actor StubLoginItem: LoginItemService {
@@ -314,4 +323,5 @@ private struct SequenceService: RestartService {
     func restart(_ service: Service) async -> RestartOutcome { .restarted }
     func helperStatus() async -> HelperStatus { .enabled }
     func requestHelperApproval() async {}
+    func renewHelperRegistration() async {}
 }

@@ -71,6 +71,17 @@ struct SystemRestartServiceTests {
         #expect(await helper.openings == openings)
     }
 
+    /// Only a registration that is waiting for the approval is renewed. An enabled helper may be in the middle of a stop.
+    @Test(arguments: [(HelperStatus.requiresApproval, 1), (.enabled, 0), (.notRegistered, 0), (.unsupportedBuild, 0)])
+    func onlyAWaitingRegistrationIsRenewed(status: HelperStatus, renewals: Int) async {
+        let helper = ScriptedHelper([status]), index = index
+        let service = SystemRestartService(catalog: catalog, lookup: system, stopper: ServiceStopper(system), helper: helper,
+                                           user: 501, index: { index })
+        await service.renewHelperRegistration()
+        #expect(await helper.renewals == renewals)
+        #expect(await helper.openings == 0)
+    }
+
     @Test func helperStatusComesFromTheHelper() async {
         #expect(await make(helper: .requiresApproval).helperStatus() == .requiresApproval)
     }
@@ -318,6 +329,7 @@ struct FakeHelper: PrivilegedHelper {
 
     func status() async -> HelperStatus { status }
     func register() async {}
+    func renewRegistration() async {}
     func openSettings() async {}
 
     func stop(label: String) async -> HelperReply? {
@@ -339,12 +351,14 @@ struct FakeHelper: PrivilegedHelper {
 private actor ScriptedHelper: PrivilegedHelper {
     private var statuses: [HelperStatus]
     var registrations = 0
+    var renewals = 0
     var openings = 0
 
     init(_ statuses: [HelperStatus]) { self.statuses = statuses }
 
     func status() -> HelperStatus { statuses.count > 1 ? statuses.removeFirst() : statuses.first ?? .notRegistered }
     func register() { registrations += 1 }
+    func renewRegistration() { renewals += 1 }
     func openSettings() { openings += 1 }
     func stop(label: String) -> HelperReply? { nil }
 }

@@ -11,4 +11,6 @@ public protocol RestartService: Sendable {
     func helperStatus() async -> HelperStatus
     /// Registers the helper and, if someone still has to allow it, opens System Settings there.
     func requestHelperApproval() async
+    /// Lets an approval take effect that macOS has recorded but not applied to the helper.
+    func renewHelperRegistration() async
 }

@@ -4,6 +4,7 @@ import RestartCore
 /// Shows the onboarding, remembers how far it got and watches for the approval. The page order is in `OnboardingState`.
 final class OnboardingWindowController: NSObject {
     // MARK: - Properties
+    private static let systemSettings = "com.apple.systempreferences"
     /// The approval arrived while its page was open.
     var onApproved: () -> Void = {}
     private let store: RestartStore
@@ -15,6 +16,8 @@ final class OnboardingWindowController: NSObject {
     private var pageView: OnboardingPageView?
     private let openAtLogin = NSButton(checkboxWithTitle: String(localized: "Open at login"), target: nil, action: nil)
     private var approvalWatch: Task<Void, Never>?
+    /// The page sent someone to System Settings, and they aren't back yet.
+    private var isInSystemSettings = false
     private var preview: MenuPreviewView?
     private var hasPlayedPreview = false
 
@@ -29,6 +32,7 @@ final class OnboardingWindowController: NSObject {
         openAtLogin.target = self
         openAtLogin.action = #selector(toggleOpenAtLogin)
         observeLoginItem()
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(appQuit), name: NSWorkspace.didTerminateApplicationNotification, object: nil)
     }
 
     // MARK: - Methods
@@ -138,6 +142,7 @@ final class OnboardingWindowController: NSObject {
             await store.requestHelperApproval()
             pageView?.primaryButton.isEnabled = true
             update { $0.requestEnded(helper: $1) }
+            isInSystemSettings = state?.request == .waiting
         }
     }
 
@@ -152,6 +157,27 @@ final class OnboardingWindowController: NSObject {
                 try? await Task.sleep(for: .seconds(1))
             }
         }
+    }
+
+    /// Someone is back from System Settings and the approval still isn't there. Either the switch is off, or macOS hasn't
+    /// applied it to the helper. The two look the same from here, and renewing is harmless in the first case.
+    private func renewIfWaiting() {
+        guard state?.page == .approval, state?.request == .waiting else { return }
+        Task {
+            await store.renewHelperRegistration()
+            update { $0.helperChanged(to: $1) }
+        }
+    }
+
+    @objc private func appQuit(_ notification: Notification) {
+        let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+        guard app?.bundleIdentifier == Self.systemSettings else { return }
+        renewIfWaiting()
+        // macOS goes back to the app used before, never to a menu bar app, and would leave the window behind that one.
+        guard isInSystemSettings, window.isVisible else { return }
+        isInSystemSettings = false
+        window.makeKeyAndOrderFront(nil)
+        NSApp.bringForward()
     }
 
     private func stopWatching() {
@@ -199,9 +225,12 @@ extension OnboardingWindowController: NSWindowDelegate {
         return true
     }
 
+    func windowDidBecomeKey(_ notification: Notification) { renewIfWaiting() }
+
     func windowWillClose(_ notification: Notification) {
         stopWatching()
         preview?.stop()
+        isInSystemSettings = false
         state = nil
         NSApp.giveFocusBack()
     }

@@ -94,6 +94,12 @@ public final class RestartStore {
         await refresh()
     }
 
+    /// Call it when someone may have turned the helper on again in System Settings.
+    public func renewHelperRegistration() async {
+        await service.renewHelperRegistration()
+        await refreshHelperStatus()
+    }
+
     /// Throws `LoginItemError.requiresApproval` when it is turned off in System Settings, whatever error macOS gave.
     public func setOpensAtLogin(_ isEnabled: Bool) async throws {
         var failure: (any Error)?

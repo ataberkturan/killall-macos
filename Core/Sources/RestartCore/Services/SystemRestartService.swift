@@ -75,6 +75,11 @@ public final class SystemRestartService: RestartService {
         if status == .requiresApproval { await helper.openSettings() }
     }
 
+    /// Only while the helper waits for the approval: renewing ends a running helper.
+    public func renewHelperRegistration() async {
+        if await helper.status() == .requiresApproval { await helper.renewRegistration() }
+    }
+
     // MARK: - Restarting
     public func restart(_ service: Service) async -> RestartOutcome {
         guard service.risk != .locked, LockedServices.reason(forProcessNamed: service.id) == nil else { return .failed(.permissionDenied) }

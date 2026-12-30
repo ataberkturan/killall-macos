@@ -30,6 +30,7 @@ actor HelperClient: PrivilegedHelper {
     private var connectionNumber = 0
     /// Registering again can cost the administrator's approval, so it is tried once per launch.
     private var hasRepaired = false
+    private var isRenewing = false
     /// Shared by requests that overlap, so that one can't drop the connection another is waiting on.
     private var connecting: Task<Bool, Never>?
     private var stopsInFlight = 0
@@ -37,6 +38,8 @@ actor HelperClient: PrivilegedHelper {
     // MARK: - PrivilegedHelper
     func status() -> HelperStatus {
         guard isSupportedBuild else { return .unsupportedBuild }
+        // In between, macOS says "not registered" and then "enabled" before launchd has the helper.
+        if isRenewing { return .requiresApproval }
         return switch daemon.status {
         case .enabled: .enabled
         case .requiresApproval: .requiresApproval
@@ -48,6 +51,24 @@ actor HelperClient: PrivilegedHelper {
     func register() {
         guard isSupportedBuild else { return }
         registerDaemon()
+    }
+
+    /// When the switch in System Settings was turned off and on again, macOS 27.0.1 keeps refusing the helper: it allows
+    /// the helper's own record, but still answers `requiresApproval`. Registering anew clears that. The first attempt is
+    /// refused all the same, the status follows a moment later, and only the next one hands the helper to launchd.
+    func renewRegistration() async {
+        guard isSupportedBuild, !isRenewing else { return }
+        isRenewing = true
+        defer { isRenewing = false }
+        dropConnection()
+        try? await daemon.unregister()
+        registerDaemon()
+        for _ in 0..<4 {
+            try? await Task.sleep(for: .milliseconds(500))
+            guard daemon.status == .enabled else { continue }
+            registerDaemon()
+            return
+        }
     }
 
     func openSettings() {
