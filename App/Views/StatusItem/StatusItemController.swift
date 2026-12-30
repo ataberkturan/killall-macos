@@ -105,7 +105,7 @@ final class StatusItemController: NSObject {
 
     /// A restart can end, and a look at the Mac can arrive, while the menu is open.
     private func observeStore() {
-        let changes = Observations { [store] in StoreView(restarting: store.restarting, availability: store.availability, opensAtLogin: store.opensAtLogin) }
+        let changes = store.changes(of: { StoreView(restarting: $0.restarting, availability: $0.availability, opensAtLogin: $0.opensAtLogin) })
         Task { [weak self] in
             for await view in changes {
                 self?.openAtLogin.state = view.opensAtLogin ? .on : .off

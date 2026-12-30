@@ -207,7 +207,7 @@ command. It stops only the root services in the catalog, a list compiled into it
 Apple's own property lists and refuses locked services. It accepts connections only from the app we signed.
 How to report a problem is in [SECURITY.md](../SECURITY.md).
 
-**Minimum version:** macOS 26, the first version with Liquid Glass.
+**Minimum version:** macOS 15. Liquid Glass starts with macOS 26; on macOS 15 the same standard controls have the older look.
 
 **Distribution:** outside the App Store, signed with Developer ID and notarized. This Mac has
 no Developer ID certificate installed yet. One is needed before release.

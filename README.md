@@ -3,7 +3,7 @@
 A menu bar app that gets a stuck macOS service (the Dock, Notification Center, Bluetooth, Audio and about 80
 more) running again without Terminal. Find it by name or by describing the problem, then press Return.
 
-Needs macOS 26 or later.
+Needs macOS 15 or later.
 
 ```bash
 swift test --package-path Core

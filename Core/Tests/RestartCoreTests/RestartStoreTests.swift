@@ -64,6 +64,18 @@ struct RestartStoreTests {
         #expect(await makeStore().isEnabled(.category(.audio)))
     }
 
+    // MARK: - Changes
+    /// Several changes, because the watching has to start again after each one.
+    @Test(.timeLimit(.minutes(1))) func changesStartWithTheCurrentValueAndFollowEveryLaterOne() async throws {
+        let store = await makeStore()
+        var changes = store.changes(of: { $0.opensAtLogin }).makeAsyncIterator()
+        #expect(await changes.next() == false)
+        for isOn in [true, false, true] {
+            try await store.setOpensAtLogin(isOn)
+            #expect(await changes.next() == isOn)
+        }
+    }
+
     // MARK: - Restarting
     @Test func servicesAreRestartingUntilEachOneEnds() async throws {
         let probe = Probe()

@@ -70,13 +70,18 @@ final class OnboardingPageView: NSView {
         content.checkbox.map(footer.addArrangedSubview)
 
         primaryButton.target = self
-        primaryButton.tintProminence = .primary
         primaryButton.keyEquivalent = "\r"
         let secondaryButton = NSButton(title: content.secondary ?? String(localized: "Back"), target: self, action: #selector(pressSecondary))
-        for button in [primaryButton, secondaryButton] {
-            button.bezelStyle = .glass
-            button.borderShape = .capsule
-            button.controlSize = .extraLarge
+        if #available(macOS 26, *) {
+            primaryButton.tintProminence = .primary
+            for button in [primaryButton, secondaryButton] {
+                button.bezelStyle = .glass
+                button.borderShape = .capsule
+                button.controlSize = .extraLarge
+            }
+        } else {
+            // Standard push buttons. The key equivalent already gives the main one the accent color.
+            for button in [primaryButton, secondaryButton] { button.controlSize = .large }
         }
         // Keeps its place when a page has no second button, so the main one is always in the same spot.
         secondaryButton.isHidden = content.secondary == nil
