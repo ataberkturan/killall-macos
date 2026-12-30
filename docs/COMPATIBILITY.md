@@ -113,8 +113,6 @@ the copy pressed the buttons in Sparkle's windows. The helper was not registered
 
 Still open before the first release:
 
-- The updates key exists since December 30, 2026, and its public half is in `Support/Info.plist`. The private key still has
-  to be backed up.
 - With two test versions published from the public repository, on a Mac or virtual machine where that is fine: the daily
   check opens no window and the menu offers the newer one; Later keeps it and Skip clears it; Install replaces and
   relaunches the app and the menu bar icon comes back.

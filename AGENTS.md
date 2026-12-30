@@ -24,6 +24,7 @@ Sparkle into it.
 `Scripts/make-icon.py` regenerates the app icon and the menu bar glyph.
 `Scripts/release.sh` makes the notarized release and signs its appcast. It uploads the app to Apple, so ask before
 running it. It publishes nothing; never publish a release without asking.
+It also fills in the Homebrew cask from `Support/killall.rb`; the result goes into the tap `ataberkturan/homebrew-tap`.
 Build numbers count commits, so never rewrite or shorten `main`'s history after the first release: a lower number is an
 update nobody is offered.
 

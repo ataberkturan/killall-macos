@@ -1,7 +1,7 @@
 # Updates design
 
-Date: December 30, 2026. Status: approved by the owner, built, not released. Open: a backup of the updates
-key, the public repository, an update tried for real and the first release.
+Date: December 30, 2026. Status: approved by the owner, built, not released. Open: the public
+repository, an update tried for real and the first release.
 
 ## Why
 

@@ -113,6 +113,11 @@ signed=$(in_appcast 'string(//item/enclosure/@*[name()="sparkle:edSignature"])')
 bundle=$(in_appcast 'string(//channel/*[name()="sparkle:bundleIdentifier"])')
 [[ $bundle == com.ataberkturan.killall-macos ]] || stop "the appcast is for '$bundle'"
 
-shasum -a 256 "$zip"
+sha=$(shasum -a 256 "$zip" | cut -d ' ' -f 1)
+print "SHA-256: $sha"
+if [[ -z $test_build ]]; then
+  sed -e "s/VERSION/$version/" -e "s/SHA256/$sha/" Support/killall.rb > "$out/killall.rb"
+  print "Homebrew cask: $out/killall.rb. Once the release is published, copy it to Casks/ in ataberkturan/homebrew-tap."
+fi
 print "\nNothing is published. This creates the draft release:"
 print -r -- "gh release create $tag --draft ${test_build:+--prerelease }--target $commit --title \"KillAll $version\" --notes-file $notes $zip $appcast"
