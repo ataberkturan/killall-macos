@@ -16,10 +16,6 @@
 
 </div>
 
-> [!NOTE]
-> Version 0.1 isn't out yet. Until it is, the Homebrew command and the download below don't work, and you can
-> [build KillAll yourself](#build-it-yourself).
-
 Sound stops working, a notification won't close, Bluetooth loses your headphones. Usually one background service is stuck,
 and restarting it often helps. KillAll finds the right one and restarts it, so you don't have to remember
 `sudo killall coreaudiod`.

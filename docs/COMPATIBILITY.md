@@ -10,6 +10,7 @@ Rows marked "backend" ran the app's restart code from a small test program, not 
 |---|---|---|---|---|---|---|
 | Notification Center (`NotificationCenter`) | 27.0.1 (26A434) | user | Restarted (backend) | under 1 | SIGTERM | December 29, 2026. New PID, still running 5 s later. |
 | Audio (`coreaudiod`) | 27.0.1 (26A434) | `_coreaudiod` | Restarted | under 1 | not recorded | December 29, 2026. From the menu, through the helper. New PID, still running 8 s later. |
+| Audio (`coreaudiod`) | 27.0.1 (26A434) | `_coreaudiod` | Restarted | under 1 | not recorded | January 1, 2027. The published 0.1, installed with Homebrew. From the menu, through the helper. New PID, still running 9 s later. |
 | Messages (`imagent`), before the fix below | 26.6.2 (25G83) | user | Messages Couldn't Be Restarted | no | not recorded | December 29, 2026. Commit `623d805`, ad hoc, on a virtual machine without an Apple Account. Failed in every recorded try and once stayed away for more than 30 minutes; its row then said Not Running and couldn't be chosen. Opening the Messages app started it. |
 | Messages (`imagent`), after the fix | 27.0.1 (26A434) | user | Starts When Needed (backend) | not by itself | SIGTERM, exit status 0 | December 30, 2026. Gone after 0.2 s, result after 3.6 s. It stayed away for at least 1 min 40 s although the Messages app was open in the background, and started within a second when the app was brought to the front. |
 
@@ -97,7 +98,7 @@ with mouse and keyboard, the onboarding and its push buttons, the helper's appro
 
 ## Helper
 
-Approved and used only with a Debug build signed with Apple Development. The notarized Release build of 0.1 has not been approved yet, so no service has been restarted with it.
+Rows marked Apple Development used a Debug build. The published 0.1 was approved and restarted Audio on 27.0.1 on January 1, 2027.
 
 | Check | macOS | Signing | Result |
 |---|---|---|---|
@@ -107,10 +108,15 @@ Approved and used only with a Debug build signed with Apple Development. The not
 | Registering again after an earlier approval | 27.0.1 (26A434) | Apple Development | December 29, 2026. macOS kept the approval and turned the helper on at once, but the app still opened System Settings. Turning the switch off there makes macOS quit the app. |
 | Notarizing 0.1 | 27.0.1 (26A434) | Developer ID | December 30, 2026. Apple accepted the build of `5428610` without issues. A copy marked as downloaded passes `spctl` as "Notarized Developer ID". |
 | Asking for the approval | 26.6.2 (25G83) | Developer ID | December 30, 2026. Opened from Finder. Not Now closes the onboarding, and choosing Audio brings the approval page back. KillAll is listed under Login Items & Extensions › App Background Activity. The run stopped before the switch was turned on. |
+| The published 0.1 over an approved development build | 27.0.1 (26A434) | Developer ID | January 1, 2027. Failed: "The part of KillAll that restarts system services didn't respond." macOS kept the old approval and with it the rule that the helper is signed for development (validation category 3), so it refused the one signed with Developer ID (category 6) as a "Launch Constraint Violation". Registering anew didn't change the rule. |
+| The published 0.1 without an earlier record | 27.0.1 (26A434) | Developer ID | January 1, 2027. After macOS had dropped the record, approving made a new one for category 6. The helper started and restarted Audio. |
+
+Before installing a release on a Mac that has approved a development build, make macOS drop its record: delete the app, open
+Login Items & Extensions, and wait until launchd no longer has the helper's job. That took about ten seconds.
 
 ## Updates
 
-No version has been published, so **no update has come from GitHub yet**. "Scratch copy" means a copy of the project
+Version 0.1, build 25, was published on January 1, 2027. It is the only one, so **no update has come from GitHub yet**. "Scratch copy" means a copy of the project
 outside the repository, with its own bundle identifier. Its menu was driven by queued `NSEvent`s. Restarts, Open at Login
 and, except in the "Whole update" rows, bringing the app forward were stand-ins. Where the focus goes afterwards was never
 checked.
@@ -135,8 +141,11 @@ the copy pressed the buttons in Sparkle's windows. The helper was not registered
 | Whole update, no newer version, and no connection | 27.0.1 (26A434) | December 30, 2026. The daily check showed nothing. Asking said that the newest version is installed, or named the error. |
 | Archive and export | 27.0.1 (26A434) | December 30, 2026. All 7 programs in the exported app, on both architectures, are signed with the team's Developer ID, hardened runtime and a timestamp. Not notarized or launched. |
 | Ad hoc Release build | 27.0.1 (26A434) | December 30, 2026. With the hardened runtime it quits at launch, because macOS refuses to load Sparkle. With `ENABLE_HARDENED_RUNTIME=NO` it launches. |
+| Release 0.1, build 25 | 27.0.1 (26A434) | January 1, 2027. Made by `Scripts/release.sh`: notarized with Sparkle in it, the zip and the appcast signed with the real key. The notarized copy ran for 8 s with Sparkle loaded; its menu wasn't opened. |
+| Downloads of 0.1 | 27.0.1 (26A434) | January 1, 2027. The `latest` address returns the signed `appcast.xml`, and the zip is the one that was built. |
+| Installing 0.1 with Homebrew | 27.0.1 (26A434) | January 1, 2027. Installed from the tap into a scratch folder, accepted as "Notarized Developer ID". |
 
-Still open before the first release:
+Not tried before 0.1 was published, and still open before 0.2:
 
 - With two test versions published from the public repository, on a Mac or virtual machine where that is fine: the daily
   check opens no window and the menu offers the newer one; Later keeps it and Skip clears it; Install replaces and
@@ -148,7 +157,4 @@ Still open before the first release:
 - A second logged-in user whose old copy meets the new helper.
 - The update window stays open while an install waits.
 - What the release notes look like in Sparkle's window.
-- Notarizing a build with Sparkle in it, and `generate_appcast` signing with the real key.
 - The new menu item with a real keyboard, a real pointer and VoiceOver, and focus going back when the update window closes.
-
-Still to be tried after release 0.1: the `latest` address returns the new `appcast.xml`.
