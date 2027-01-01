@@ -12,7 +12,7 @@
 [![Homebrew](https://img.shields.io/badge/Homebrew-cask-FBB040?logo=homebrew&logoColor=white)](#install)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-<img src="docs/images/menu.png" width="360" alt="The KillAll menu with a search field, common services and categories">
+<img src="docs/images/demo.gif" width="800" alt="The KillAll menu opens on a Mac. Searches for AirPods, Mission Control and a stuck notification each find the right service, and a checkmark shows that it restarted.">
 
 </div>
 
