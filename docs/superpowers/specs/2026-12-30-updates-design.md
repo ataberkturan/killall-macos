@@ -1,7 +1,7 @@
 # Updates design
 
-Date: December 30, 2026. Status: approved by the owner, built, released with 0.1 on January 1, 2027. Open: an
-update tried for real.
+Date: December 30, 2026. Status: approved by the owner, built, released with 0.1 on January 1, 2027, and an
+update from GitHub tried the same day.
 
 ## Why
 
@@ -73,8 +73,8 @@ Developer ID instead of a zip; if both keys are lost, people have to download th
 
 ## The helper after an update
 
-`HelperClient` already compares build numbers with the helper and registers it again when they differ. This has never been
-tried with a real update. It must be, before 0.2 is published, because registering again might cost the administrator's approval.
+`HelperClient` already compares build numbers with the helper and registers it again when they differ. On January 1,
+2027 a real update kept the administrator's approval ([results](../../COMPATIBILITY.md#updates)).
 
 ## Publishing
 
