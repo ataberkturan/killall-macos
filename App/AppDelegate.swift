@@ -30,7 +30,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let catalog = try Catalog.bundled()
             let lookup = SystemProcessLookup()
             let stopper = ServiceStopper(lookup: lookup, signals: SystemSignalSender(), isTrusted: isAppleCode)
-            let service = SystemRestartService(catalog: catalog, lookup: lookup, stopper: stopper, helper: helper, user: getuid())
+            let service = SystemRestartService(catalog: catalog, lookup: lookup, exits: SystemExitWatcher(), stopper: stopper,
+                                               helper: helper, user: getuid())
             let updater = SparkleUpdater.ifSupported()
             self.updater = updater
             let store = RestartStore(catalog: catalog, service: service, loginItem: SystemLoginItem(), updates: updater)

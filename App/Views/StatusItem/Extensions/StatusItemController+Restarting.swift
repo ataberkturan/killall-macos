@@ -36,7 +36,9 @@ extension StatusItemController {
     private func show(_ result: RestartResult) async {
         switch result.outcome {
         case .restarted: showDone(String(localized: "\(result.service.name) Restarted"))
-        case .startsWhenNeeded: showDone(String(localized: "\(result.service.name) Starts When Needed"))
+        case .startsWhenNeeded:
+            showDone(String(localized: "\(result.service.name) Starts When Needed"))
+            await showStartHints(for: [result])
         case .failed(let failure):
             showIdleIfFinished()
             await alerts.showFailure(result.service, failure)
@@ -51,6 +53,13 @@ extension StatusItemController {
         default:
             showIdleIfFinished()
             await alerts.showFailures(failed.map(\.service), restarted: results.count - failed.count, in: category)
+        }
+        await showStartHints(for: results)
+    }
+
+    private func showStartHints(for results: [RestartResult]) async {
+        for result in results {
+            if let hint = result.startHint { await alerts.showStartHint(result.service, hint) }
         }
     }
 

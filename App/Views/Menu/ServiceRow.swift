@@ -104,6 +104,7 @@ extension ServiceRow.Content {
             isDimmed = true
         case .notRunning:
             trailingText = String(localized: "Not Running")
+            subtitle = service.startHint ?? subtitle
             isDimmed = true
         case .needsHelper:
             subtitle = String(localized: "Needs one-time approval")

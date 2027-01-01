@@ -12,12 +12,13 @@ public final class SystemRestartService: RestartService {
     /// How long a service that launchd keeps alive may take to return. launchd waits out the rest of a 10 second
     /// throttle interval when the service had just been started.
     static let returnTimeout: Duration = .seconds(15)
-    /// How long an on-demand service is watched before the result is "Starts When Needed".
+    /// How long a service that launchd doesn't bring back by itself is watched before the result is "Starts When Needed".
     static let onDemandGrace: Duration = .seconds(3)
 
     private let catalog: Catalog
     private let catalogSearch: ServiceSearch
     private let lookup: any ProcessLookup
+    private let exits: any ExitWatcher
     private let stopper: ServiceStopper
     private let helper: any PrivilegedHelper
     private let user: uid_t
@@ -32,13 +33,15 @@ public final class SystemRestartService: RestartService {
     }
 
     // MARK: - Initialization
-    public init(catalog: Catalog, lookup: any ProcessLookup, stopper: ServiceStopper, helper: any PrivilegedHelper, user: uid_t,
+    public init(catalog: Catalog, lookup: any ProcessLookup, exits: any ExitWatcher, stopper: ServiceStopper,
+                helper: any PrivilegedHelper, user: uid_t,
                 index: @escaping @Sendable () -> LaunchdJobIndex = { LaunchdJobIndex() },
                 fileExists: @escaping @Sendable (String) -> Bool = { FileManager.default.fileExists(atPath: $0) },
                 sleep: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }) {
         self.catalog = catalog
         catalogSearch = ServiceSearch(catalog.services)
         self.lookup = lookup
+        self.exits = exits
         self.stopper = stopper
         self.helper = helper
         self.user = user
@@ -90,13 +93,13 @@ public final class SystemRestartService: RestartService {
     }
 
     /// Several labels can run one executable (`mds_stores` has two). Their processes can't be told apart, so they are
-    /// restarted once: a second pass would stop the instance that just came back. `always` wins, because then
-    /// launchd promises to bring one of them back.
+    /// restarted once: a second pass would stop the instance that just came back. The strongest promise wins, because
+    /// then launchd has to bring one of them back.
     private func distinctTargets(_ definitions: [JobDefinition]) -> [JobDefinition] {
         definitions.reduce(into: []) { kept, definition in
             let target = ServiceTarget(definition, user: user)
             guard let index = kept.firstIndex(where: { ServiceTarget($0, user: user) == target }) else { return kept.append(definition) }
-            if kept[index].relaunch == .onDemand { kept[index] = definition }
+            if kept[index].relaunch < definition.relaunch { kept[index] = definition }
         }
     }
 
@@ -106,6 +109,7 @@ public final class SystemRestartService: RestartService {
         // It quit by itself since the menu was drawn, so there is nothing to stop. Only a service that launchd keeps
         // alive should be back shortly. If it isn't, it is crashing, and that is not a success.
         guard !before.isEmpty else { return await watchForReturn(of: definition, target, after: []) }
+        let exitedCleanly = watchExits(of: before)
 
         let refusal: RestartFailure?
         switch definition.job.domain {
@@ -129,18 +133,33 @@ public final class SystemRestartService: RestartService {
         let hasStopped = await poll.wait(for: .seconds(1)) { [lookup] in !before.contains(where: lookup.isRunning) }
         guard hasStopped else { return .failed(refusal ?? .didNotStop) }
 
-        return await watchForReturn(of: definition, target, after: identities)
+        return await watchForReturn(of: definition, target, after: identities, exitedCleanly: exitedCleanly)
     }
 
     private func watchForReturn(of definition: JobDefinition, _ target: ServiceTarget,
-                                after identities: Set<ProcessIdentity>) async -> RestartOutcome {
-        guard definition.relaunch == .always || !identities.isEmpty else { return .startsWhenNeeded }
-        let window = definition.relaunch == .always ? Self.returnTimeout : Self.onDemandGrace
-        let hasReturned = await poll.wait(for: window) { [lookup] in
+                                after identities: Set<ProcessIdentity>, exitedCleanly: () -> Bool = { false }) async -> RestartOutcome {
+        guard definition.relaunch != .onDemand || !identities.isEmpty else { return .startsWhenNeeded }
+        let hasReturned: @Sendable () -> Bool = { [lookup] in
             lookup.all().contains { target.matches($0) && !identities.contains($0.identity) }
         }
-        if hasReturned { return .restarted }
-        return definition.relaunch == .always ? .failed(.didNotReturn) : .startsWhenNeeded
+        if await poll.wait(for: Self.onDemandGrace, until: hasReturned) { return .restarted }
+        let isOnDemand = switch definition.relaunch {
+        case .onDemand: true
+        case .unlessCleanExit: exitedCleanly()
+        case .always: false
+        }
+        if isOnDemand { return .startsWhenNeeded }
+        return await poll.wait(for: Self.returnTimeout - Self.onDemandGrace, until: hasReturned) ? .restarted : .failed(.didNotReturn)
+    }
+
+    /// Whether every one of these processes ended with 0, to be asked once they are gone. An unknown ending is not a clean one.
+    private func watchExits(of instances: [RunningProcess]) -> () -> Bool {
+        let statuses = instances.map { instance in
+            let status = exits.watch(pid: instance.pid)
+            // The PID could have been reused before the watch began. Then the status is another process's.
+            return lookup.isRunning(instance) ? status : { nil }
+        }
+        return { statuses.allSatisfy { $0() == 0 } }
     }
 
     /// The worst failure wins. Otherwise one job that came back is enough to say "restarted".

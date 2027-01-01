@@ -36,8 +36,8 @@ struct LaunchdJobIndexTests {
         #expect(LaunchdJobIndex.relaunch(true) == .always)
         #expect(LaunchdJobIndex.relaunch(false) == .onDemand)
         #expect(LaunchdJobIndex.relaunch(nil) == .onDemand)
-        #expect(LaunchdJobIndex.relaunch(["SuccessfulExit": false]) == .always)
-        #expect(LaunchdJobIndex.relaunch(["SuccessfulExit": false, "AfterInitialDemand": true]) == .always)
+        #expect(LaunchdJobIndex.relaunch(["SuccessfulExit": false]) == .unlessCleanExit)
+        #expect(LaunchdJobIndex.relaunch(["SuccessfulExit": false, "AfterInitialDemand": true]) == .unlessCleanExit)
         #expect(LaunchdJobIndex.relaunch(["Crashed": true]) == .onDemand)
         #expect(LaunchdJobIndex.relaunch(["SuccessfulExit": false, "PathState": ["/x": true]]) == .onDemand)
     }
@@ -63,7 +63,9 @@ struct LaunchdJobIndexTests {
         #expect(index.definitions.count > 500)
         let dock = try #require(index.definition(for: LaunchdJob(label: "com.apple.Dock.agent", domain: .user)))
         #expect(dock.program == "/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock")
-        #expect(dock.relaunch == .always)
+        #expect(dock.relaunch == .unlessCleanExit)
+        #expect(index.definition(for: LaunchdJob(label: "com.apple.imagent", domain: .user))?.relaunch == .unlessCleanExit)
+        #expect(index.definition(for: LaunchdJob(label: "com.apple.notificationcenterui.agent", domain: .user))?.relaunch == .always)
         #expect(index.definition(for: LaunchdJob(label: "com.apple.audio.coreaudiod", domain: .system))?.relaunch == .onDemand)
         // No job may point at an interpreter or a tool.
         #expect(!index.definitions.contains { $0.program.hasPrefix("/bin/") || $0.program.hasPrefix("/usr/bin/") })

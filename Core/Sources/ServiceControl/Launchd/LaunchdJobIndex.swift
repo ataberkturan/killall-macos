@@ -64,14 +64,15 @@ public struct LaunchdJobIndex: Sendable {
         return JobDefinition(job: LaunchdJob(label: label, domain: domain), program: resolved, relaunch: relaunch(plist["KeepAlive"]))
     }
 
-    /// `always` when the job is meant to be running all the time: `KeepAlive` is true, or its only condition is
-    /// `SuccessfulExit` false. With the latter launchd brings the job back after a signal or a crash, but not if it
-    /// handles `SIGTERM` and exits with 0. Dock and Finder are such jobs, so one that stays away must be reported,
-    /// not passed off as "Starts When Needed". Everything else comes back when something needs it.
+    /// `always` when `KeepAlive` is true, `unlessCleanExit` when its only condition is `SuccessfulExit` false.
+    /// Everything else comes back when something needs it.
+    ///
+    /// The second kind depends on how the job answers `SIGTERM`. Finder dies of it and Dock exits with 1, so launchd
+    /// brings them back. `imagent` exits with 0 and stays away until something needs it.
     static func relaunch(_ keepAlive: Any?) -> Relaunch {
         if let always = keepAlive as? Bool { return always ? .always : .onDemand }
         guard let conditions = keepAlive as? [String: Any], conditions["SuccessfulExit"] as? Bool == false,
               Set(conditions.keys).isSubset(of: ["SuccessfulExit", "AfterInitialDemand"]) else { return .onDemand }
-        return .always
+        return .unlessCleanExit
     }
 }

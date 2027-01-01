@@ -10,6 +10,9 @@ struct SystemRestartServiceTests {
     let system = FakeSystem()
     let catalog: Catalog
     let dockPath = "/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock"
+    let messagesPath = "/System/Library/PrivateFrameworks/IMCore.framework/imagent.app/Contents/MacOS/imagent"
+    let centerPath = "/System/Library/CoreServices/NotificationCenter.app/Contents/MacOS/NotificationCenter"
+    let bluetoothPath = "/usr/sbin/bluetoothd"
     let audioPath = "/usr/sbin/coreaudiod"
     let prefsPath = "/usr/sbin/cfprefsd"
     let pboardPath = "/usr/libexec/pboard"
@@ -20,7 +23,10 @@ struct SystemRestartServiceTests {
 
     var index: LaunchdJobIndex {
         LaunchdJobIndex(definitions: [
-            .init(job: .init(label: "com.apple.Dock.agent", domain: .user), program: dockPath, relaunch: .always),
+            .init(job: .init(label: "com.apple.Dock.agent", domain: .user), program: dockPath, relaunch: .unlessCleanExit),
+            .init(job: .init(label: "com.apple.imagent", domain: .user), program: messagesPath, relaunch: .unlessCleanExit),
+            .init(job: .init(label: "com.apple.notificationcenterui.agent", domain: .user), program: centerPath, relaunch: .always),
+            .init(job: .init(label: "com.apple.bluetoothd", domain: .system), program: bluetoothPath, relaunch: .unlessCleanExit),
             .init(job: .init(label: "com.apple.pboard", domain: .user), program: pboardPath, relaunch: .onDemand),
             .init(job: .init(label: "com.apple.audio.coreaudiod", domain: .system), program: audioPath, relaunch: .onDemand),
             .init(job: .init(label: "com.apple.cfprefsd.xpc.agent", domain: .user), program: prefsPath, relaunch: .onDemand),
@@ -45,7 +51,7 @@ struct SystemRestartServiceTests {
         // mds_stores stands in for a catalog service with two labels and one executable, as softwareupdated is.
         let allowed = AllowedSystemJobs.labels.union(["com.apple.metadata.mds.index", "com.apple.metadata.mds.index.readonly"])
         let handler = HelperRequestHandler(stopper: ServiceStopper(system), allowed: allowed) { index }
-        return SystemRestartService(catalog: catalog, lookup: system, stopper: ServiceStopper(system),
+        return SystemRestartService(catalog: catalog, lookup: system, exits: system, stopper: ServiceStopper(system),
                                     helper: FakeHelper(status: status, mode: reply, handler: handler), user: 501,
                                     index: { index }, fileExists: { !missing.contains($0) }, sleep: { [system] in system.sleep($0) })
     }
@@ -64,7 +70,7 @@ struct SystemRestartServiceTests {
     ])
     func approvalOpensSettingsOnlyWhenSomeoneHasToAllowIt(statuses: [HelperStatus], registrations: Int, openings: Int) async {
         let helper = ScriptedHelper(statuses), index = index
-        let service = SystemRestartService(catalog: catalog, lookup: system, stopper: ServiceStopper(system), helper: helper,
+        let service = SystemRestartService(catalog: catalog, lookup: system, exits: system, stopper: ServiceStopper(system), helper: helper,
                                            user: 501, index: { index })
         await service.requestHelperApproval()
         #expect(await helper.registrations == registrations)
@@ -75,7 +81,7 @@ struct SystemRestartServiceTests {
     @Test(arguments: [(HelperStatus.requiresApproval, 1), (.enabled, 0), (.notRegistered, 0), (.unsupportedBuild, 0)])
     func onlyAWaitingRegistrationIsRenewed(status: HelperStatus, renewals: Int) async {
         let helper = ScriptedHelper([status]), index = index
-        let service = SystemRestartService(catalog: catalog, lookup: system, stopper: ServiceStopper(system), helper: helper,
+        let service = SystemRestartService(catalog: catalog, lookup: system, exits: system, stopper: ServiceStopper(system), helper: helper,
                                            user: 501, index: { index })
         await service.renewHelperRegistration()
         #expect(await helper.renewals == renewals)
@@ -214,6 +220,53 @@ struct SystemRestartServiceTests {
     @Test func keptAliveServiceThatNeverReturnsFails() async throws {
         system.add(dockPath, pid: 10)
         #expect(await make().restart(try service("Dock")) == .failed(.didNotReturn))
+        #expect(system.now == 15)
+    }
+
+    /// `imagent` answers `SIGTERM` with `exit(0)`. launchd then has no reason to start it again before something needs it.
+    @Test func cleanExitTurnsAConditionalPromiseIntoOnDemand() async throws {
+        system.add(messagesPath, pid: 12, .init(termStatus: 0))
+        #expect(await make().restart(try service("imagent")) == .startsWhenNeeded)
+        #expect(system.now == 3)
+        #expect(system.signals.map(\.signal) == [SIGTERM])
+    }
+
+    @Test func cleanExitWithANewInstanceIsRestarted() async throws {
+        system.add(messagesPath, pid: 12, .init(returnsAfter: 1, termStatus: 0))
+        #expect(await make().restart(try service("imagent")) == .restarted)
+    }
+
+    /// Dock exits with 1 so that launchd brings it back. 256 is how `wait` reports that.
+    @Test(arguments: [SIGTERM, 256])
+    func uncleanExitMustBringTheServiceBack(status: Int32) async throws {
+        system.add(dockPath, pid: 10, .init(termStatus: status))
+        #expect(await make().restart(try service("Dock")) == .failed(.didNotReturn))
+        #expect(system.now == 15)
+    }
+
+    /// It ignored `SIGTERM`, and dying of `SIGKILL` is not a clean exit.
+    @Test func killedServiceMustComeBack() async throws {
+        system.add(messagesPath, pid: 12, .init(exitsAfterTerm: nil, termStatus: 0))
+        #expect(await make().restart(try service("imagent")) == .failed(.didNotReturn))
+    }
+
+    @Test func oneUncleanExitAmongSeveralMustBringTheServiceBack() async throws {
+        system.add(messagesPath, pid: 12)
+        system.add(messagesPath, pid: 13)
+        system.script(pid: 12, .init(termStatus: 0))
+        #expect(await make().restart(try service("imagent")) == .failed(.didNotReturn))
+    }
+
+    /// `KeepAlive` true has no condition, so it doesn't matter how the process ended.
+    @Test func cleanExitDoesntExcuseAServiceThatIsAlwaysKeptAlive() async throws {
+        system.add(centerPath, pid: 14, .init(termStatus: 0))
+        #expect(await make().restart(try service("NotificationCenter")) == .failed(.didNotReturn))
+    }
+
+    /// The kernel doesn't tell the app how a system process ended, so the app doesn't assume the harmless case.
+    @Test func unknownExitOfASystemServiceStaysAFailure() async throws {
+        system.add(bluetoothPath, pid: 15, uid: 0, .init(termStatus: 0))
+        #expect(await make().restart(try service("bluetoothd")) == .failed(.didNotReturn))
         #expect(system.now == 15)
     }
 

@@ -33,6 +33,8 @@ INTERRUPTIONS = {
     "backupd": "A backup in progress will stop.",
     "softwareupdated": "Update downloads in progress will stop.",
 }
+# Services that stay stopped after a restart until someone does this. See docs/COMPATIBILITY.md.
+START_HINTS = {"imagent": "Open Messages to start it"}
 # The Root column of the PRD's catalog table: the daemon is restarted, through the helper.
 SYSTEM = set("""coreaudiod audiomxd systemsoundserverd mediaremoted bluetoothd BTLEServer usbmuxd airportd mDNSResponder
     mDNSResponderHelper symptomsd nesessionmanager AirPlayXPCHelper wifip2pd appleh13camerad cameracaptured corebrightnessd
@@ -79,6 +81,8 @@ for line in (ROOT / "docs/SERVICES.md").read_text().splitlines():
                      risk="disruptive" if process in interruptions else "safe", jobs=own)
         if process in interruptions:
             entry["interruption"] = interruptions.pop(process)
+        if process in START_HINTS:
+            entry["startHint"] = START_HINTS[process]
         services.append(entry)
 if interruptions or unused:
     raise SystemExit(f"Not in SERVICES.md: {', '.join(sorted(set(interruptions) | unused))}")

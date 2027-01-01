@@ -21,6 +21,20 @@ struct CatalogTests {
         }
     }
 
+    /// Only a service that was seen to stay away until someone did something about it has a hint.
+    @Test func onlyMessagesSaysHowToStartIt() {
+        #expect(catalog.services.filter { $0.startHint != nil }.map(\.id) == ["imagent"])
+    }
+
+    @Test(arguments: [
+        (RestartOutcome.startsWhenNeeded, true), (.restarted, false), (.failed(.didNotReturn), false), (.failed(.permissionDenied), false),
+    ])
+    func hintIsShownOnlyWhenTheServiceStaysStopped(outcome: RestartOutcome, isShown: Bool) throws {
+        let messages = try #require(catalog.service(id: "imagent")), dock = try #require(catalog.service(id: "Dock"))
+        #expect(RestartResult(service: messages, outcome: outcome).startHint == (isShown ? messages.startHint : nil))
+        #expect(RestartResult(service: dock, outcome: outcome).startHint == nil)
+    }
+
     @Test func lockedServicesAreNotInCatalog() {
         for id in ["WindowServer", "loginwindow", "launchd", "watchdogd", "logd", "opendirectoryd", "securityd"] {
             #expect(catalog.service(id: id) == nil)

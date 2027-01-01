@@ -16,8 +16,14 @@ public struct LaunchdJob: Codable, Hashable, Sendable {
     }
 }
 
-/// Whether launchd starts a job again by itself after it exits.
-public enum Relaunch: Equatable, Sendable { case always, onDemand }
+/// Whether launchd starts a job again by itself after it exits, from the weakest promise to the strongest.
+public enum Relaunch: Comparable, Sendable {
+    /// Only when something needs it.
+    case onDemand
+    /// After a signal, a crash or an exit with an error. After an exit with 0 it is like `onDemand`.
+    case unlessCleanExit
+    case always
+}
 
 /// What this Mac's launchd property list says about a job.
 public struct JobDefinition: Equatable, Sendable {
