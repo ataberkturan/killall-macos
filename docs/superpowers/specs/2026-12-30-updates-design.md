@@ -1,7 +1,7 @@
 # Updates design
 
-Date: December 30, 2026. Status: approved by the owner, built, not released. Open: the public
-repository, an update tried for real and the first release.
+Date: December 30, 2026. Status: approved by the owner, built, released with 0.1 on January 1, 2027. Open: an
+update tried for real.
 
 ## Why
 
@@ -9,7 +9,7 @@ People get KillAll outside the App Store, so nothing brings them a fix. They wou
 again. That matters more here than in most apps: process names change between macOS versions, and the app installs a
 helper that runs as root.
 
-No version has been published yet. A copy without an updater can never update itself, so this goes into the first release.
+A copy without an updater can never update itself, so this went into the first release.
 
 **Goals**
 
@@ -74,7 +74,7 @@ Developer ID instead of a zip; if both keys are lost, people have to download th
 ## The helper after an update
 
 `HelperClient` already compares build numbers with the helper and registers it again when they differ. This has never been
-tried with a real update. It must be, before the first release, because registering again might cost the administrator's approval.
+tried with a real update. It must be, before 0.2 is published, because registering again might cost the administrator's approval.
 
 ## Publishing
 
