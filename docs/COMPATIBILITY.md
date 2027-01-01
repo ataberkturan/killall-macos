@@ -116,7 +116,8 @@ Login Items & Extensions, and wait until launchd no longer has the helper's job.
 
 ## Updates
 
-Version 0.1, build 25, was published on January 1, 2027. It is the only one, so **no update has come from GitHub yet**. "Scratch copy" means a copy of the project
+Version 0.1, build 25, was published on January 1, 2027. It is the only one. The update from
+GitHub was tried with a test version, 0.0.1, that was never published. "Scratch copy" means a copy of the project
 outside the repository, with its own bundle identifier. Its menu was driven by queued `NSEvent`s. Restarts, Open at Login
 and, except in the "Whole update" rows, bringing the app forward were stand-ins. Where the focus goes afterwards was never
 checked.
@@ -144,17 +145,14 @@ the copy pressed the buttons in Sparkle's windows. The helper was not registered
 | Release 0.1, build 25 | 27.0.1 (26A434) | January 1, 2027. Made by `Scripts/release.sh`: notarized with Sparkle in it, the zip and the appcast signed with the real key. The notarized copy ran for 8 s with Sparkle loaded; its menu wasn't opened. |
 | Downloads of 0.1 | 27.0.1 (26A434) | January 1, 2027. The `latest` address returns the signed `appcast.xml`, and the zip is the one that was built. |
 | Installing 0.1 with Homebrew | 27.0.1 (26A434) | January 1, 2027. Installed from the tap into a scratch folder, accepted as "Notarized Developer ID". |
+| Update from GitHub, 0.0.1 to the published 0.1 | 27.0.1 (26A434) | January 1, 2027. 0.0.1 was notarized and signed with Developer ID. Its daily check found 0.1 without opening a window, and the menu said Update to 0.1…. Install Update, then Install and Relaunch, put the published 0.1 in its place, and it opened by itself. Open at Login stayed on. Done twice. |
+| **A system service after that update** | 27.0.1 (26A434) | January 1, 2027. No new approval. The helper of 0.0.1 restarted Audio, then the update, then the helper of 0.1 restarted Audio. macOS kept the same record throughout. Approved first with 0.1, and 0.0.1 was then copied over it. |
 
 Not tried before 0.1 was published, and still open before 0.2:
 
-- With two test versions published from the public repository, on a Mac or virtual machine where that is fine: the daily
-  check opens no window and the menu offers the newer one; Later keeps it and Skip clears it; Install replaces and
-  relaunches the app and the menu bar icon comes back.
-- **A system service restarts after an update without a new approval.**
+- With an update from GitHub: Later keeps it and Skip clears it.
 - With a real restart: whether the success checkmark is seen before the relaunch.
 - A copy opened from Downloads says it has to be moved.
-- Open at Login survives an update.
 - A second logged-in user whose old copy meets the new helper.
 - The update window stays open while an install waits.
-- What the release notes look like in Sparkle's window.
 - The new menu item with a real keyboard, a real pointer and VoiceOver, and focus going back when the update window closes.
